@@ -414,7 +414,7 @@ function stop(){
 let askT=null;
 function showAsk(){ask.hidden=false;ov.classList.add('ask');clearTimeout(askT);askT=setTimeout(hideAsk,15000)}
 function hideAsk(){ask.hidden=true;ov.classList.remove('ask');clearTimeout(askT)}
-function yes(){const sv=step;stop();last=Date.now();if(sv&&sv.go&&typeof openV==='function'){toTop();openV(sv.go,sv.l)}}
+function yes(){const sv=step;stop();last=Date.now();if(sv&&sv.go&&typeof openV==='function'){toTop();try{CLK.hit('attract/'+sv.l,'자동재생에서 · '+sv.l)}catch(e){}openV(sv.go,sv.l)}}
 function toTop(){
   const y0=scrollY;if(y0<=0)return;const dur=Math.min(2200,600+y0*.6),t0=performance.now();
   const go=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo(0,Math.round(y0*(1-e)));if(k<1)requestAnimationFrame(go)};
