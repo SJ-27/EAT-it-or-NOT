@@ -62,5 +62,6 @@ function poll(){for(const gp of(navigator.getGamepads?navigator.getGamepads():[]
   requestAnimationFrame(poll)}
 addEventListener('gamepadconnected',()=>{if(!poll.on){poll.on=1;requestAnimationFrame(poll)}});poll.on=1;requestAnimationFrame(poll);
 </script>
+<script>(()=>{const fs=()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!window.matchMedia('(display-mode: fullscreen)').matches&&!(innerHeight>=screen.height-2&&innerWidth>=screen.width-2))d.requestFullscreen().catch(()=>{})};addEventListener('pointerdown',fs,true);addEventListener('keydown',fs,true)})()</script>
 </body>
 </html>

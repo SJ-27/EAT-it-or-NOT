@@ -53,7 +53,7 @@ html.fs #pResult{position:absolute;left:50%;top:8%;transform:translateX(-50%);wi
 
 <style>
 .screen{border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);position:relative;line-height:0;background:var(--paper);container-type:inline-size}
-#cv{width:100%;height:auto;aspect-ratio:427/240;display:block;image-rendering:pixelated}
+#cv{width:100%;height:auto;aspect-ratio:428/240;display:block;image-rendering:pixelated}
 .ov{position:absolute;line-height:1.35;font-family:var(--ko)}
 .spdov.top{top:14%}
 .spdov{left:50%;top:66%;transform:translateX(-50%);display:flex;align-items:center;gap:1.4cqw;z-index:3;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:1cqw 1.6cqw}
@@ -73,7 +73,7 @@ html.fs #pResult{position:absolute;left:50%;top:8%;transform:translateX(-50%);wi
 <div class="mresbtns mob-only" id="mResBtns"><button class="btn big" type="button" id="mAgain">다시 하기</button><button class="btn big" type="button" id="mBack">선곡하기</button></div>
 <div class="mtop mob-only"><button type="button" id="mGear" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg></button><button type="button" id="mExit" aria-label="그만두기"><svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></button></div>
 <section class="screen" aria-label="게임 화면">
-  <canvas id="cv" width="1708" height="960"></canvas>
+  <canvas id="cv" width="1712" height="960"></canvas>
   <div class="ov spdov" id="spdOv" hidden><button type="button" id="ovDn" aria-label="느리게">−</button><b id="ovSpd">×1.0</b><button type="button" id="ovUp" aria-label="빠르게">+</button><button type="button" class="ok" id="ovOk">완료</button></div>
   <button class="btn big mob-only" type="button" id="mPick">노래 고르기</button>
   <div class="ov mid" id="midMsg" hidden><div><b id="midT">일시정지</b><span id="midS">Start로 계속</span></div></div>
@@ -386,7 +386,7 @@ html.mob.msheet:not(.mplay) #pSelect{animation:mfade .3s ease both}
 html.mob .mresbtns{position:absolute;right:16px;bottom:14px;z-index:35;display:none!important;flex-direction:column;gap:10px;align-items:stretch}
 html.mob.mresult .mresbtns{display:flex!important}
 html.mob .mresbtns .btn{font-size:17px;padding:10px 18px;white-space:nowrap}
-html.mob .mtop{position:absolute;right:10px;top:calc(var(--SW) * 9 / 16 * .1 + 4px);z-index:25;display:flex;gap:8px}
+html.mob .mtop{position:absolute;right:10px;top:10px;z-index:25;display:flex;gap:8px}
 html.mob .mtop button{width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.92);box-shadow:0 3px 0 var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 html.mob .mtop svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 html.mob .pads{display:none}
@@ -396,7 +396,7 @@ html.mob #pSelect .rcol{padding-left:12px}
 html.mob #pSelect .rcol .opt.diff{flex-wrap:wrap;row-gap:8px}
 html.mob #pSelect .sndl{margin-left:0}
 html.mob #pSelect .two-btn{grid-template-columns:1fr}
-html.mob.playing .pads{display:none!important;position:absolute;inset:0;z-index:22;pointer-events:none}
+html.mob.playing .pads{display:block;position:absolute;inset:0;z-index:22;pointer-events:none}
 html.mob .pads button{position:absolute;pointer-events:auto;min-height:0;width:var(--ZW);height:var(--ZH);padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;transform:none!important;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;touch-action:none}
 html.mob .pads .cap{width:var(--PB);height:var(--PB);border-radius:26%;background:rgba(255,255,255,.95);box-shadow:0 5px 0 var(--line),inset 0 0 0 2px var(--line);display:flex;align-items:center;justify-content:center;pointer-events:none}
 html.mob .pads button.on .cap{background:currentColor;transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
@@ -438,8 +438,8 @@ html.mob .startrow .btn{padding:8px 18px}
 const DEMO=/[?&]demo\b/.test(location.search);
 const MOB=true;
 const $=id=>document.getElementById(id);
-const W=427,H=240;let K=4;if(MOB){K=Math.max(2,Math.min(4,Math.round(Math.min(innerWidth,innerHeight*16/9)*Math.min(devicePixelRatio||1,2)/W)))}
-const cv=$('cv');cv.width=W*K;cv.height=H*K;let g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+const W=320,H=240,FW=428,OX=(FW-W)/2;let K=4;if(MOB){K=Math.max(2,Math.min(4,Math.round(Math.min(innerWidth,innerHeight*16/9)*Math.min(devicePixelRatio||1,2)/FW)))}
+const cv=$('cv');cv.width=FW*K;cv.height=H*K;let g=cv.getContext('2d');g.imageSmoothingEnabled=false;
 const reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const EFF0={
@@ -1152,7 +1152,7 @@ function update(dt){
   if(t>S.dur+.3)finish(false);
 }
 
-const LANE0=0,LW=34,LX0=6,RY=204,STX=0,SW=W,DEFORD=[1,0,3,2];
+const LANE0=0,LW=34,LX0=6,RY=204,STX=-OX,SW=FW,DEFORD=[1,0,3,2];
 const LH=28;
 const colX=c=>LX0+17+c*LW;
 function colOf(l){const a=S?S.orderFrom.indexOf(l):DEFORD.indexOf(l),b=S?S.order.indexOf(l):DEFORD.indexOf(l),k=S?S.orderT:1;return a+(b-a)*(k<1?(1-Math.cos(k*Math.PI))/2:1)}
@@ -1261,7 +1261,7 @@ function drawSky(top,gy,b,camY){
   if(cur.night){g.fillStyle='#fff';for(let i=0;i<18;i++){g.globalAlpha=.4+.6*Math.abs(Math.sin(clock*1.5+i*2.1));g.beginPath();g.arc(STX+hash(i*3.1)*SW,top+4+((hash(i*5.7)*gy+camY*.2)%gy+gy)%gy,.7+hash(i)*.8,0,Math.PI*2);g.fill()}g.globalAlpha=1}
   else{for(let i=0;i<4;i++){const span=gy+60,y=((i*71+30-camY*.25)%span+span)%span-30,x=STX+10+((i*53+clock*4)%(SW+40))-20;g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.arc(x+8,y-3,8,0,Math.PI*2);g.arc(x+17,y,6,0,Math.PI*2);g.rect(x,y,17,6);g.fill()}}
   for(let i=0;i<7;i++){const y=((i*41-camY*.45)%(gy+60)+gy+60)%(gy+60)-30;g.globalAlpha=.6;puff(STX+(i%2?16:SW-16)+Math.sin(clock*.3+i)*4,y,10+(i%3)*3,cur.night);g.globalAlpha=1}
-  if(cur.sea){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1;for(let r=0;r<7;r++){const y=((r*34-camY*.5)%(gy+40)+gy+40)%(gy+40)-20;g.beginPath();for(let x=STX;x<W+3;x+=3){const yy=y+Math.sin((x+clock*20*(r%3+1))/9)*1.2;x>STX?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}}
+  if(cur.sea){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1;for(let r=0;r<7;r++){const y=((r*34-camY*.5)%(gy+40)+gy+40)%(gy+40)-20;g.beginPath();for(let x=STX;x<STX+SW+3;x+=3){const yy=y+Math.sin((x+clock*20*(r%3+1))/9)*1.2;x>STX?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}}
 }
 function overlayBack(k,t,top,gy){
   const mx=STX+SW/2;
@@ -1395,17 +1395,17 @@ function noteBt(n){if(n.bt==null)n.bt=S.P.beatAt(n.t);return n.bt}
 function drawStage(t){
   const gy=H-12,HX=68,PY=MOB?132:146,KY=MOB?156:170,BS=20,sp=126*save.spd2*(S?S.spdMul||1:1),X=tt=>HX+(tt-t)*sp+(save.vpx||0);
   const bt=S?Math.max(0,S.P.beatAt(t)):clock/BEATDEF;
-  g.save();g.beginPath();g.rect(0,0,W,gy);g.clip();
+  g.save();g.beginPath();g.rect(-OX,0,FW,gy);g.clip();
   {const s2=secAt(bt),th=THEMES[s2%THEMES.length];let nx=th,k=0;if(S&&S.B){const st=S.B.secStarts[s2+1];if(st!=null){const d=st/2-bt;if(d<2){nx=THEMES[(s2+1)%THEMES.length];k=1-d/2}}}
-    const cur=k>.5?nx:th,gr=g.createLinearGradient(0,0,0,gy);gr.addColorStop(0,mix(th.sky[0],nx.sky[0],k));gr.addColorStop(1,mix(th.sky[1],nx.sky[1],k));g.fillStyle=gr;g.fillRect(0,0,W,gy);
+    const cur=k>.5?nx:th,gr=g.createLinearGradient(0,0,0,gy);gr.addColorStop(0,mix(th.sky[0],nx.sky[0],k));gr.addColorStop(1,mix(th.sky[1],nx.sky[1],k));g.fillStyle=gr;g.fillRect(-OX,0,FW,gy);
     const dx=(S?t:clock)*sp;
-    if(cur.night){g.fillStyle='#fff';for(let i=0;i<22;i++){g.globalAlpha=.4+.6*Math.abs(Math.sin(clock*1.5+i*2.1));g.beginPath();g.arc(((hash(i*3.1)*W*2-dx*.05)%W+W)%W,6+hash(i*5.7)*110,.7+hash(i)*.8,0,Math.PI*2);g.fill()}g.globalAlpha=1}
-    for(let i=0;i<5;i++){const span=W+80,x=((i*91+30-dx*.18)%span+span)%span-40,y=40+(i*23)%60;g.globalAlpha=.85;puff(x,y,8+(i%3)*3,cur.night);g.globalAlpha=1}
-    g.fillStyle=cur.hill;g.beginPath();g.moveTo(0,gy);for(let x=0;x<W+4;x+=4){const wx=x+dx*.35;g.lineTo(x,122-Math.sin(wx/41)*9-Math.sin(wx/17+1)*4)}g.lineTo(W,gy);g.closePath();g.fill();
-    g.fillStyle=mix(cur.hill,'#ffffff',.35);g.fillRect(0,KY-8,W,gy-KY+8);
-    if(cur.sea){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1;for(let r=0;r<2;r++){g.beginPath();for(let x=0;x<W+3;x+=3){const y=128+r*7+Math.sin((x+dx*.35+clock*20*(r+1))/9)*1.2;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}}
+    if(cur.night){g.fillStyle='#fff';for(let i=0;i<22;i++){g.globalAlpha=.4+.6*Math.abs(Math.sin(clock*1.5+i*2.1));g.beginPath();g.arc(((hash(i*3.1)*FW*2-dx*.05)%FW+FW)%FW-OX,6+hash(i*5.7)*110,.7+hash(i)*.8,0,Math.PI*2);g.fill()}g.globalAlpha=1}
+    for(let i=0;i<7;i++){const span=FW+80,x=((i*91+30-dx*.18)%span+span)%span-40-OX,y=40+(i*23)%60;g.globalAlpha=.85;puff(x,y,8+(i%3)*3,cur.night);g.globalAlpha=1}
+    g.fillStyle=cur.hill;g.beginPath();g.moveTo(-OX,gy);for(let x=-OX;x<W+OX+4;x+=4){const wx=x+dx*.35;g.lineTo(x,122-Math.sin(wx/41)*9-Math.sin(wx/17+1)*4)}g.lineTo(W+OX,gy);g.closePath();g.fill();
+    g.fillStyle=mix(cur.hill,'#ffffff',.35);g.fillRect(-OX,KY-8,FW,gy-KY+8);
+    if(cur.sea){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1;for(let r=0;r<2;r++){g.beginPath();for(let x=-OX;x<W+OX+3;x+=3){const y=128+r*7+Math.sin((x+dx*.35+clock*20*(r+1))/9)*1.2;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}}
   overlayBack(S?S.scene:null,t,0,gy);
-  const fk=S&&S.flipK!=null?S.flipK:1;if(fk!==1){g.save();g.translate(W/2,0);g.scale(Math.abs(fk)<.02?.02*Math.sign(fk||1):fk,1);g.translate(-W/2,0)}MIR=fk<0;
+  const fk=S&&S.flipK!=null?S.flipK:1;if(fk!==1){g.save();g.translate(W/2,0);g.scale(Math.abs(fk)<.02?.02*Math.sign(fk||1):fk,1);g.translate(-W/2,0)}MIR=fk<0;g.save();g.beginPath();g.rect(0,0,W,gy);g.clip();
   const pr=S?S.press:[0,0,0,0];
   g.save();rr(HX-BS/2-2,KY-2,BS+4,BS+4,7);g.fillStyle='rgba(255,255,255,.7)';g.fill();g.lineWidth=1.7;g.strokeStyle=pr.some(x=>x>0)?'#FF6B6B':'rgba(140,123,196,.55)';g.stroke();g.restore();
   const conf=S&&active('confuse',t),dark=S&&active('dark',t);
@@ -1451,7 +1451,7 @@ function drawStage(t){
   if(missRecent){g.save();g.globalAlpha=.9;puff(cx,PY+3,8,false);g.restore()}
   if(S){const hn=S.holding.find(x=>x);S.slide=!!hn;S.jump=false;S.chordHop=false;S.duck=false;S.stumble=missRecent}
   drawChar2(t,cx,cy);
-  overlayFront(S?S.scene:null,t,0,gy,cx,cy);
+  g.restore();overlayFront(S?S.scene:null,t,0,gy,cx,cy);
   for(const p of S?S.parts:[]){if(p.k==='heart')heart(p.x+(cx-160),p.y+(cy-180),3);else coin(p.x+(cx-160),p.y+(cy-180),3)}
   if(fk!==1)g.restore();MIR=false;const cxs=W/2+(cx-W/2)*fk;
   if(S)for(const p of S.lpops){if(p.s==='+1'){txt('+1',cxs+16,cy-46-(1-p.life/.5)*10,7,{color:'#FF6B6B',alpha:p.life/.5})}else txt(p.s,cxs+14,cy-30-(1-p.life)*12,8,{color:'#D9A400'})}
@@ -1467,7 +1467,7 @@ function drawStage(t){
   }
   drawShow2();
   g.restore();
-  g.fillStyle='#FFFDFB';g.fillRect(0,gy,W,H-gy);g.fillStyle='rgba(140,123,196,.18)';g.fillRect(0,gy,W,1);
+  g.fillStyle='#FFFDFB';g.fillRect(-OX,gy,FW,H-gy);g.fillStyle='rgba(140,123,196,.18)';g.fillRect(-OX,gy,FW,1);
   {const L=lvOf(save.exp+(S&&!S.ended?Math.floor(S.score):0));txt('Lv.'+L.lv,6,gy+6,7,{align:'left',stroke:false});const bx=30,bw=60;rr(bx,gy+3.5,bw,5,2.5);g.fillStyle='#EFE9F7';g.fill();if(L.e>0){rr(bx,gy+3.5,Math.max(5,bw*L.e/L.need),5,2.5);g.fillStyle='#94D82D';g.fill()}}
   if(S&&S.notes.length){const N=S.notes,prog=Math.max(0,Math.min(1,S.next/N.length)),x0=118,x1=W-30;rr(x0,gy+3.5,x1-x0,5,2.5);g.fillStyle='#EFE9F7';g.fill();rr(x0,gy+3.5,Math.max(5,(x1-x0)*prog),5,2.5);g.fillStyle='#B6A6E6';g.fill();
     g.save();g.translate(x0+(x1-x0)*prog,gy+5.5);g.fillStyle='#FFF7F7';g.strokeStyle=INK;g.lineWidth=1.1;applePath(0,0,3.6);g.fill();g.stroke();g.restore();txt(Math.round(prog*100)+'%',W-14,gy+6,6.5,{color:'#B3A8CC',stroke:false})}
@@ -1498,9 +1498,9 @@ function drawShow2(){
 }
 function drawLanes(t){}
 function render(){
-  g.setTransform(K,0,0,K,0,0);g.imageSmoothingEnabled=true;
+  g.setTransform(K,0,0,K,OX*K,0);g.imageSmoothingEnabled=true;
   if(S&&S.shake>0)g.translate((Math.random()-.5)*3,(Math.random()-.5)*2);
-  g.fillStyle='#fff';g.fillRect(-4,-4,W+8,H+8);
+  g.fillStyle='#fff';g.fillRect(-OX-4,-4,FW+8,H+8);
   const t=S&&S.cur!=null?S.cur:0;
   drawStage(S?t+save.ofs/1000:t);
   if(S&&S.judge&&clock-S.judge.t<.6){const a=clock-S.judge.t,sz=a<.08?15:13;const jx=CHARXY[0],jy=MOB?JUDGEY+4-Math.min(a,.15)*20:CHARXY[1]-60-Math.min(a,.15)*20;txt(S.judge.r.toUpperCase(),jx,jy,sz,{color:JCOL[S.judge.r]||INK,sw:3.5});if(S.judge.early)txt(S.judge.early,jx,jy+12,7.5,{color:'#B3A8CC'})}
@@ -1622,7 +1622,7 @@ function layoutMob(){if(!MOB)return;const pw0=innerWidth,ph0=innerHeight,port=ph
   if(!fs&&!port)SIDE_R=(W-SW)/2/W;
   const side=(W-SW)/2;
   ROOT.style.setProperty('--W',W+'px');ROOT.style.setProperty('--H',H+'px');ROOT.style.setProperty('--SW',SW+'px');
-  const ZT=64,ZW=Math.max(side,Math.min(150,W*.17)),ZH=(H-ZT)/2;ROOT.style.setProperty('--ZT',ZT+'px');ROOT.style.setProperty('--ZW',ZW+'px');ROOT.style.setProperty('--ZH',ZH+'px');
+  const ZT=64,ZW=Math.max(side,SW*OX/FW),ZH=(H-ZT)/2;ROOT.style.setProperty('--ZT',ZT+'px');ROOT.style.setProperty('--ZW',ZW+'px');ROOT.style.setProperty('--ZH',ZH+'px');
   ROOT.style.setProperty('--PB',Math.round(Math.max(60,Math.min(96,Math.min(ZW*.68,ZH*.72))))+'px');fitSongs()}
 if(MOB){ROOT.classList.add('mob');addEventListener('resize',layoutMob);document.addEventListener('fullscreenchange',()=>setTimeout(layoutMob,120));addEventListener('orientationchange',()=>setTimeout(layoutMob,200));layoutMob();
   $('rotBtn').onclick=()=>{ROOT.classList.remove('mout');const to=new Promise((_,j)=>setTimeout(j,700));Promise.race([(async()=>{await ROOT.requestFullscreen();await screen.orientation.lock('landscape')})(),to]).catch(()=>{}).finally(()=>setTimeout(()=>{if(innerHeight>innerWidth)ROOT.classList.add('rot');layoutMob()},250))};
@@ -1662,5 +1662,6 @@ if(DEMO&&window.FakeCursor)(async()=>{
 }
 </script>
 <script src="../lib/click.js"></script>
+<script>(()=>{const fs=()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!window.matchMedia('(display-mode: fullscreen)').matches&&!(innerHeight>=screen.height-2&&innerWidth>=screen.width-2))d.requestFullscreen().catch(()=>{})};addEventListener('pointerdown',fs,true);addEventListener('keydown',fs,true)})()</script>
 </body>
 </html>
