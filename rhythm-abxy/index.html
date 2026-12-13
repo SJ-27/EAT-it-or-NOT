@@ -70,6 +70,7 @@ html.fs #pResult{position:absolute;left:50%;top:8%;transform:translateX(-50%);wi
 <p class="widemsg" id="volMsg" role="status" hidden></p>
 <div class="center">
 <button class="btn big mob-only" type="button" id="mStart">시작</button>
+<button class="btn mob-only" type="button" id="mBackT">뒤로</button>
 <div class="mresbtns mob-only" id="mResBtns"><button class="btn big" type="button" id="mAgain">다시 하기</button><button class="btn big" type="button" id="mBack">선곡하기</button></div>
 <div class="mtop mob-only"><button type="button" id="mGear" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg></button><button type="button" id="mExit" class="tb">뒤로</button><button type="button" id="mHome" class="tb">타이틀로</button></div>
 <section class="screen" aria-label="게임 화면">
@@ -378,6 +379,8 @@ html.mob.mplay #diffBtn,html.mob.mplay .opt.diff>span:first-child{display:none}
 .mvol output{min-width:1.6em;text-align:center}
 html.mob #mStart{position:absolute;right:16px;bottom:14px;z-index:35;font-size:20px;padding:12px 26px}
 html.mob.playing #mStart,html.mob.mresult #mStart,html.mob:not(.msheet) #mStart,html.mob.mplay #mStart{display:none!important}
+html.mob #mBackT{position:absolute;left:16px;bottom:14px;z-index:35;font-size:20px;padding:12px 26px;color:var(--ink)}
+html.mob.playing #mBackT,html.mob.mresult #mBackT,html.mob:not(.msheet) #mBackT,html.mob.mplay #mBackT{display:none!important}
 html.mob #mPick{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);z-index:20;font-size:20px;padding:12px 30px;white-space:nowrap}
 html.mob.msheet #mPick,html.mob.playing #mPick,html.mob.mresult #mPick,html.mob.mout #mPick{display:none!important}
 html.mob:not(.mplay) .mclose{display:none!important}
@@ -1600,7 +1603,7 @@ function nav(k){const R=document.documentElement,sheet=R.classList.contains('msh
   if(k==='up'||k==='down'){const i=SONGS.findIndex(x=>x.id===save.sel),n=SONGS.length,j=((i<0?0:i)+(k==='down'?1:-1)+n)%n,el=$('songList').querySelector(`.song[data-id="${CSS.escape(SONGS[j].id)}"]`);if(el){el.click();const L=$('songList'),c=L.querySelector('[aria-pressed=true]');if(c){if(c.offsetTop<L.scrollTop)L.scrollTop=c.offsetTop-6;else if(c.offsetTop+c.offsetHeight>L.scrollTop+L.clientHeight)L.scrollTop=c.offsetTop+c.offsetHeight-L.clientHeight+6}}return true}
   if(k==='left'||k==='right'){if(k==='right')$('diffBtn').click();else{save.diff=DIFFS[(DIFFS.indexOf(save.diff)+2)%3];persist();paintDiff();renderSongs()}return true}
   if(k==='ok'||k==='start'){$('mStart').click();return true}
-  if(k==='back'){R.classList.remove('msheet');stopPreview();return true}
+  if(k==='back'){stopPreview();toTitle();return true}
   return false}
 addEventListener('gamepadconnected',()=>{if(!padPoll.on){padPoll.on=1;requestAnimationFrame(padPoll)}});padPoll.on=1;requestAnimationFrame(padPoll);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&S&&!S.paused)pause(true)});
@@ -1640,6 +1643,7 @@ if(MOB){ROOT.classList.add('mob');addEventListener('resize',layoutMob);document.
   $('mStart').onclick=()=>{ROOT.classList.remove('msheet','mplay');start()};
   $('mGear').onclick=()=>{if(mode==='play'){pause(true);openSheet(true)}else if(mode==='select')openSheet(false)};
   $('mExit').onclick=()=>{if(mode==='select'&&ROOT.classList.contains('msheet')&&!ROOT.classList.contains('mplay')){ROOT.classList.remove('msheet');stopPreview();return}ROOT.classList.remove('msheet','mplay');if(mode==='play'){backToSelect();return}if(mode!=='select')return;stopPreview();toTitle()};
+  $('mBackT').onclick=()=>{stopPreview();toTitle()};
   $('mHome').onclick=()=>{stopPreview();if(mode==='play'&&S&&!S.ended){stopAudio(false);S.ended=true}toTitle()};
   $('mVdn').onclick=()=>setVol(save.vol-1);$('mVup').onclick=()=>setVol(save.vol+1);paintVol();
   new MutationObserver(()=>{ROOT.classList.toggle('mresult',!$('pResult').hidden);if(!$('pResult').hidden&&!$('pResult').querySelector('.mres')){const w=document.createElement('div');w.className='mres';while($('pResult').firstChild)w.appendChild($('pResult').firstChild);$('pResult').appendChild(w)}}).observe($('pResult'),{attributes:true,attributeFilter:['hidden']});
