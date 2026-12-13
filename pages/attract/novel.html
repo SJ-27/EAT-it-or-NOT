@@ -83,7 +83,7 @@ const home=document.getElementById('home'),hin=document.getElementById('hin'),rd
   const li=list.children[0];const wait0=T0+9100-performance.now();if(wait0>0)await W(wait0);await C.to(li,700);li.classList.add('hv');await W(200);await C.click();await W(200);
   home.classList.add('off');rd.classList.remove('off');C.hide();
   await W(500);measure();let ps=performance.now();await type();measure();
-  for(;;){const left=ps+12000-performance.now();if(page>=pages-1){if(left>0)await W(left);break}if(left>1000)await W(left-1000);C.show(innerWidth*.82,innerHeight*.55);await W(250);await C.drag(innerWidth*.2,innerHeight*.53,450);turn();ps=performance.now();await W(200);C.hide()}
+  for(;;){const left=ps+12000-performance.now();if(page>=Math.min(pages,4)-1){if(left>0)await W(left);break}if(left>1000)await W(left-1000);C.show(innerWidth*.82,innerHeight*.55);await W(250);await C.drag(innerWidth*.2,innerHeight*.53,450);turn();ps=performance.now();await W(200);C.hide()}
   C.show(innerWidth*.5,innerHeight*.5);await W(300);await C.click();document.getElementById('rbar').classList.add('on');await W(700);
   await C.to(document.getElementById('back'),700);await W(200);await C.click();
   rd.classList.add('off');home.classList.remove('off');li.classList.remove('hv');await W(1500);C.hide();

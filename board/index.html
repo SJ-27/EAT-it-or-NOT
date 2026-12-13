@@ -1006,7 +1006,7 @@ async function joinRoom(code, pw){
 const BUBSEEN = {}; let NEWSSEEN = -1;
 function view(){ return NET.mode === 'client' ? NET.pub : (S ? pub() : null); }
 function render(){
-  if (FF && S && S.deck && S.deck.filter(c => !c.snowCard).length <= 20) { FF = false; document.documentElement.style.opacity = ''; }
+  if (FF && S && S.deck && S.deck.filter(c => !c.snowCard).length <= 8) { FF = false; document.documentElement.style.opacity = ''; }
   const app = $('#app');
   if (NET.mode === 'local' && !S && showRules) return renderRules(app);
   if (NET.mode === 'local' && !S) return renderSetup(app);
