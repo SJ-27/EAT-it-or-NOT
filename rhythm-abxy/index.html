@@ -820,7 +820,7 @@ function renderSongs(){
   $('songList').querySelectorAll('.song').forEach((el,i)=>el.querySelector('.nm').textContent=SONGS[i].name);
   fitSongs();
 }
-function fitSongs(){const L=$('songList'),it=L.children;if(!L.offsetParent||!it.length)return;if(it.length>3){const h=(it[2].offsetTop+it[2].offsetHeight+6)+'px';if(L.style.maxHeight!==h)L.style.maxHeight=h;const c=L.querySelector('[aria-pressed=true]');if(c&&c.offsetTop+c.offsetHeight>L.clientHeight+L.scrollTop)L.scrollTop=c.offsetTop-L.clientHeight+c.offsetHeight+6}}
+function fitSongs(){const L=$('songList'),it=L.children;if(!L.offsetParent||!it.length)return;if(it.length>6){const h=(it[5].offsetTop+it[5].offsetHeight+6)+'px';if(L.style.maxHeight!==h)L.style.maxHeight=h;const c=L.querySelector('[aria-pressed=true]');if(c&&c.offsetTop+c.offsetHeight>L.clientHeight+L.scrollTop)L.scrollTop=c.offsetTop-L.clientHeight+c.offsetHeight+6}}
 addEventListener('resize',()=>fitSongs());if(window.ResizeObserver)new ResizeObserver(()=>fitSongs()).observe($('songList').parentElement);if(document.fonts)document.fonts.ready.then(()=>fitSongs());
 $('songList').addEventListener('click',e=>{
   const del=e.target.closest('[data-del]');

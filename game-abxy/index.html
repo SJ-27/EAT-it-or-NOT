@@ -493,7 +493,7 @@ html.fs .choices .btn span{gap:calc(var(--u) * .5)}
     <h2 id="nickTitle">이름이 뭐예요?</h2>
     <p>점수와 함께 이 이름으로 기록됩니다. 언제든 눌러서 바꿀 수 있습니다.</p>
     <label for="nickIn" class="sr">닉네임</label>
-    <input id="nickIn" maxlength="8" autocomplete="off" placeholder="최대 8글자 · 비워 두고 A면 자동">
+    <input id="nickIn" maxlength="8" autocomplete="off" placeholder="최대 8글자 · 비워 두고 A면 자동 번호">
     <div class="err" id="nickErr" aria-live="polite"></div>
     <div class="row"><button class="btn wide" type="submit" id="nickOk"><span>확인</span></button></div>
   </form>
@@ -2056,7 +2056,8 @@ function syncScreen(){
   if(!rk&&!$('rank').hidden)$('rank').hidden=true;
 }
 /* ---------- nickname ---------- */
-let nick=''; try{nick=localStorage.getItem('mkmk-nick')||''}catch(e){}
+const nextNick=()=>{let n=0;try{n=(+localStorage.getItem('mkmk-hh-no')||0)+1;localStorage.setItem('mkmk-hh-no',String(n))}catch(e){n=Math.floor(Math.random()*1000)}return '사과'+String(n).padStart(3,'0')};
+let nick=''; if(!DEMO){nick=nextNick();try{localStorage.setItem('mkmk-nick',nick)}catch(e){}}
 function paintNick(){
   const c=$('nickC'),sp=textSprite(nick||'닉네임',11),k=Math.max(1,$('game').clientWidth/320*.62);
   c.width=sp.width;c.height=sp.height;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(sp,0,0);
@@ -2240,7 +2241,7 @@ function act(k){
   if(k==='down'||k==='right'){moveCur(1);return}
   const d=openDlg();
   if(k==='A'){if(curOk()){const el=cur;setCur(null);el.click();return}
-    if(d&&d.id==='nickDlg'&&!$('nickIn').value.trim())$('nickIn').value='사과'+String(Math.floor(Math.random()*1000)).padStart(3,'0');
+    if(d&&d.id==='nickDlg'&&!$('nickIn').value.trim())$('nickIn').value=nextNick();
     if(d){const f=d.querySelector('button:focus')||d.querySelector('[type=submit]:last-of-type');if(f&&vis(f))f.click();return}
     if(!$('gamblePop').hidden&&S&&S.gamble&&S.gamble.picked==null){moveCur(1);return}
     if(slot(0))return;
