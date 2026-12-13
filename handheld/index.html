@@ -28,6 +28,8 @@ header p{margin:calc(var(--u) * 1.2) 0 0;font-size:calc(var(--u) * 1.9)}
 .pick.go{transform:translate(calc(var(--u) * .7),calc(var(--u) * .7));box-shadow:none}
 footer{display:flex;justify-content:center;gap:calc(var(--u) * 3.4);font-size:calc(var(--u) * 1.6);align-items:center}
 footer span{display:inline-flex;align-items:center;gap:calc(var(--u) * .8)}
+#app{position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#000;z-index:10;display:block}
+#app[hidden]{display:none}
 kbd.ar{display:inline-flex;align-items:center;justify-content:center;height:1.6em}
 kbd.ar svg{width:.9em;height:.9em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square}
 kbd{font-family:inherit;font-size:calc(var(--u) * 1.4);border:calc(var(--u) * .2) solid var(--ink);padding:0 calc(var(--u) * .5);line-height:1.4;min-width:1.8em;text-align:center}
@@ -45,23 +47,29 @@ kbd{font-family:inherit;font-size:calc(var(--u) * 1.4);border:calc(var(--u) * .2
   </div>
   <footer><span aria-label="왼쪽 오른쪽으로 고르기"><kbd class="ar"><svg viewBox="0 0 10 10" aria-hidden="true" style="transform:rotate(0deg)"><path d="M8.5 5H1.8M4.6 2.2L1.8 5l2.8 2.8"/></svg></kbd><kbd class="ar"><svg viewBox="0 0 10 10" aria-hidden="true" style="transform:rotate(180deg)"><path d="M8.5 5H1.8M4.6 2.2L1.8 5l2.8 2.8"/></svg></kbd>고르기</span><span><kbd>A</kbd>시작</span></footer>
 </main>
+<iframe id="app" hidden title="게임" allow="fullscreen; autoplay; gamepad"></iframe>
 <script>
 const picks=[...document.querySelectorAll('.pick')];
 let sel=0,going=false;
 try{const v=+sessionStorage.getItem('eon-hh-sel');if(v===0||v===1)sel=v}catch(e){}
 function paint(){picks.forEach((p,i)=>p.classList.toggle('on',i===sel))}
 function move(d){if(going)return;sel=(sel+d+picks.length)%picks.length;paint()}
-function go(i){if(going)return;going=true;sel=i;paint();try{sessionStorage.setItem('eon-hh-sel',String(i))}catch(e){}const p=picks[i];p.classList.add('go');setTimeout(()=>{location.href=p.dataset.go},160)}
+const app=document.getElementById('app');
+function go(i){if(going)return;going=true;sel=i;paint();try{sessionStorage.setItem('eon-hh-sel',String(i))}catch(e){}const p=picks[i];p.classList.add('go');setTimeout(()=>{app.src=p.dataset.go;app.hidden=false;p.classList.remove('go')},160)}
+function home(){app.hidden=true;app.src='about:blank';going=false;paint();try{window.focus()}catch(e){}}
+app.addEventListener('load',()=>{if(!app.hidden)try{app.contentWindow.focus()}catch(e){}});
+addEventListener('message',e=>{if(e.source===app.contentWindow&&e.data==='hh-title')home()});
 paint();
 picks.forEach((p,i)=>p.addEventListener('click',()=>go(i)));
+if(location.hash==='#game'||location.hash==='#rhythm')go(location.hash==='#game'?0:1);
 const KEY={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1};
-addEventListener('keydown',e=>{if(e.code in KEY){e.preventDefault();move(KEY[e.code]);return}if(e.code==='KeyA'||e.key==='Enter'||e.key===' '){e.preventDefault();go(sel)}});
+addEventListener('keydown',e=>{if(!app.hidden)return;if(e.code in KEY){e.preventDefault();move(KEY[e.code]);return}if(e.code==='KeyA'||e.key==='Enter'||e.key===' '){e.preventDefault();go(sel)}});
 const PAD={12:-1,14:-1,13:1,15:1},prev={};
 function poll(){for(const gp of(navigator.getGamepads?navigator.getGamepads():[])){if(!gp)continue;if(!prev[gp.index]){prev[gp.index]=performance.now()<900?gp.buttons.map(x=>x.pressed||x.value>.5):[];if(performance.now()<900)continue}const pv=prev[gp.index];
-  gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on===!!pv[i])return;pv[i]=on;if(!on)return;if(i in PAD)move(PAD[i]);else if(i===0||i===9)go(sel)})}
+  gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on===!!pv[i])return;pv[i]=on;if(!on||!app.hidden)return;if(i in PAD)move(PAD[i]);else if(i===0||i===9)go(sel)})}
   requestAnimationFrame(poll)}
 addEventListener('gamepadconnected',()=>{if(!poll.on){poll.on=1;requestAnimationFrame(poll)}});poll.on=1;requestAnimationFrame(poll);
 </script>
-<script>(()=>{const fs=()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!window.matchMedia('(display-mode: fullscreen)').matches&&!(innerHeight>=screen.height-2&&innerWidth>=screen.width-2))d.requestFullscreen().catch(()=>{})};addEventListener('pointerdown',fs,true);addEventListener('keydown',fs,true)})()</script>
+<script>(()=>{const fs=()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!window.matchMedia('(display-mode: fullscreen)').matches&&!(innerHeight>=screen.height-2&&innerWidth>=screen.width-2))d.requestFullscreen().catch(()=>{})};addEventListener('pointerdown',fs,true);addEventListener('keydown',fs,true);addEventListener('message',e=>{if(e.data==='hh-fs')fs()})})()</script>
 </body>
 </html>

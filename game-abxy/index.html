@@ -1,5 +1,6 @@
 <!doctype html><html><head><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>먹을까 말까 오리지널</title>
+<script>window.toTitle=()=>{if(parent!==window){try{parent.postMessage('hh-title','*')}catch(e){}}else location.href='../handheld/'};</script>
 <script src="../config.js"></script>
 <script>window.DEMO=/[?&]demo\b/.test(location.search);if(DEMO){Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){}}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1709,7 +1710,7 @@ function setFs(on){
 }
 $('fsBtn').addEventListener('click',()=>setFs(true));
 const EMBFS=/[?&]fs\b/.test(location.search)&&parent!==window;
-$('fsExit').addEventListener('click',()=>{location.href='../handheld/'});
+$('fsExit').addEventListener('click',()=>{toTitle()});
 if(EMBFS){document.documentElement.classList.add('fs');{const b=$('fsExit').querySelector('.bt');if(b)b.textContent='닫기'}$('fsExit').setAttribute('aria-label','닫기');{const pa=$('fsExit').querySelector('svg path');if(pa)pa.setAttribute('d','M5 5l10 10M15 5L5 15')}setTimeout(paintNick,60)}
 /* corner buttons: faded while playing; the pointer coming near (or a tap there) brings them back for 3 s.
    A tap on a faded button only wakes it, so a thumb can't restart the game by accident. */
@@ -2105,7 +2106,7 @@ function musicMode(){
   return ['normal',0];
 }
 $('againBtn').addEventListener('click',askThink);
-$('titleBtn').addEventListener('click',()=>{location.href='../handheld/'});
+$('titleBtn').addEventListener('click',()=>{toTitle()});
 function setHomeLbl(t){const b=$('homeBtn');b.querySelector('.bt').textContent=t;b.setAttribute('aria-label',t);b.title=t}   // keeps the icon (full screen shows only the icon)
 /* the corner button: [그만할래] while walking (tutorial included), [처음부터] on the result and thinking-time screens */
 function syncHomeBtn(name){const q=name==='run'||name==='decide';$('homeBtn').classList.toggle('quit',q);setHomeLbl(q?'그만할래':'처음부터')}
@@ -2259,7 +2260,7 @@ function act(k){
   if(k==='X'){setCur(null);if(slot(1))return;if(S&&S.tut&&mode!=='decide')enter();return}
   if(k==='Y'){setCur(null);if(slot(2))return;if(S&&S.tut&&mode!=='decide')enter();return}
   if(k==='start'){if(d){act('A');return}setCur(null);enter();return}
-  if(k==='back'){setCur(null);if(d){act('B');return}if(mode==='title'){location.href='../handheld/';return}homeClick();return}
+  if(k==='back'){setCur(null);if(d){act('B');return}if(mode==='title'){toTitle();return}homeClick();return}
 }
 const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyA:'A',KeyB:'B',KeyX:'X',KeyY:'Y'};
 addEventListener('keydown',e=>{if(!e.isTrusted)return;if(e.target&&e.target.matches&&e.target.matches('input,textarea'))return;
@@ -2269,7 +2270,7 @@ addEventListener('keydown',e=>{if(!e.isTrusted)return;if(e.target&&e.target.matc
 addEventListener('pointerdown',()=>setCur(null),true);
 const PAD={0:'A',1:'B',2:'X',3:'Y',8:'back',9:'start',12:'up',13:'down',14:'left',15:'right'},prev={};
 let idleT=performance.now();const poke=()=>{idleT=performance.now()};addEventListener('keydown',poke,true);addEventListener('pointerdown',poke,true);addEventListener('pointermove',poke,true);
-setInterval(()=>{if(!DEMO&&performance.now()-idleT>120000)location.href='../handheld/'},1000);
+setInterval(()=>{if(!DEMO&&performance.now()-idleT>120000)toTitle()},1000);
 function poll(){for(const gp of(navigator.getGamepads?navigator.getGamepads():[])){if(!gp)continue;if(!prev[gp.index]){prev[gp.index]=performance.now()<900?gp.buttons.map(x=>x.pressed||x.value>.5):[];if(performance.now()<900)continue}const pv=prev[gp.index];
   gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on===!!pv[i])return;pv[i]=on;if(on)poke();if(on&&PAD[i])act(PAD[i])})}
   requestAnimationFrame(poll)}
@@ -2297,5 +2298,5 @@ if(window.DEMO&&parent!==window&&window.FakeCursor)(async()=>{
   try{parent.postMessage('eon-demo-end','*')}catch(e){}
 })();
 </script>
-<script>(()=>{const fs=()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!window.matchMedia('(display-mode: fullscreen)').matches&&!(innerHeight>=screen.height-2&&innerWidth>=screen.width-2))d.requestFullscreen().catch(()=>{})};addEventListener('pointerdown',fs,true);addEventListener('keydown',fs,true)})()</script>
+<script>(()=>{if(parent!==window){const f=()=>{try{parent.postMessage('hh-fs','*')}catch(e){}};addEventListener('pointerdown',f,true);addEventListener('keydown',f,true);return}const fs=()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!window.matchMedia('(display-mode: fullscreen)').matches&&!(innerHeight>=screen.height-2&&innerWidth>=screen.width-2))d.requestFullscreen().catch(()=>{})};addEventListener('pointerdown',fs,true);addEventListener('keydown',fs,true)})()</script>
 </body></html>
