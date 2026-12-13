@@ -71,7 +71,7 @@ html.fs #pResult{position:absolute;left:50%;top:8%;transform:translateX(-50%);wi
 <div class="center">
 <button class="btn big mob-only" type="button" id="mStart">시작</button>
 <div class="mresbtns mob-only" id="mResBtns"><button class="btn big" type="button" id="mAgain">다시 하기</button><button class="btn big" type="button" id="mBack">선곡하기</button></div>
-<div class="mtop mob-only"><button type="button" id="mGear" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg></button><button type="button" id="mExit" aria-label="그만두기"><svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></button></div>
+<div class="mtop mob-only"><button type="button" id="mGear" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg></button><button type="button" id="mExit" class="tb">뒤로</button><button type="button" id="mHome" class="tb">타이틀로</button></div>
 <section class="screen" aria-label="게임 화면">
   <canvas id="cv" width="1712" height="960"></canvas>
   <div class="ov spdov" id="spdOv" hidden><button type="button" id="ovDn" aria-label="느리게">−</button><b id="ovSpd">×1.0</b><button type="button" id="ovUp" aria-label="빠르게">+</button><button type="button" class="ok" id="ovOk">완료</button></div>
@@ -388,6 +388,9 @@ html.mob.mresult .mresbtns{display:flex!important}
 html.mob .mresbtns .btn{font-size:17px;padding:10px 18px;white-space:nowrap}
 html.mob .mtop{position:absolute;right:10px;top:10px;z-index:25;display:flex;gap:8px}
 html.mob .mtop button{width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.92);box-shadow:0 3px 0 var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+html.mob .mtop{flex-direction:column;align-items:stretch}
+html.mob .mtop button{width:auto;min-width:96px}
+html.mob .mtop button.tb{width:auto;padding:0 14px;font:inherit;font-size:16px;color:var(--ink)}
 html.mob .mtop svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 html.mob .pads{display:none}
 html.mob #pSelect,html.mob #pResult{inset:auto;left:calc((var(--W) - var(--SW))/2);top:calc((var(--H) - var(--SW)*9/16)/2);width:var(--SW);height:calc(var(--SW)*9/16)}
@@ -924,8 +927,9 @@ async function prepare(song){
 }
 const IDLE={arm:false,t:0};const poke=()=>{IDLE.t=performance.now()};
 addEventListener('keydown',poke,true);addEventListener('pointerdown',poke,true);
-setInterval(()=>{if(IDLE.arm&&mode!=='play'&&performance.now()-IDLE.t>120000){IDLE.arm=false;location.href='../handheld/'}},1000);
-async function start(){stopPreview();IDLE.arm=false;
+addEventListener('pointermove',poke,true);IDLE.t=performance.now();
+setInterval(()=>{if(!DEMO&&(mode!=='play'||(S&&S.paused))&&performance.now()-IDLE.t>120000)location.href='../handheld/'},1000);
+async function start(){stopPreview();
   if(mode==='play'||mode==='prep')return;
   const song=SONGS.find(s=>s.id===save.sel)||SONGS[0];
   mode='prep';$('startBtn').disabled=true;$('prepMsg').textContent=song.builtin||(song.own&&decoded[song.id])?'':'준비 중…';
@@ -1082,7 +1086,7 @@ function die(why){
   setTimeout(()=>finish(true),2300);
 }
 function finish(failed){
-  if(!S||S.ended)return;stopAudio(false);S.ended=true;mode='result';IDLE.arm=true;IDLE.t=performance.now();if(DEMO)setTimeout(()=>{try{parent.postMessage('eon-demo-end','*')}catch(e){}},5500);
+  if(!S||S.ended)return;stopAudio(false);S.ended=true;mode='result';IDLE.t=performance.now();if(DEMO)setTimeout(()=>{try{parent.postMessage('eon-demo-end','*')}catch(e){}},5500);
   document.documentElement.classList.remove('playing');document.documentElement.classList.add('mresult');
   const sc=Math.floor(S.score),before=lvOf(save.exp);
   const key=S.song.id+'|'+save.diff,nb=sc>(save.best[key]||0);if(nb)save.best[key]=sc;save.bc=save.bc||{};if(S.maxCombo>(save.bc[key]||0))save.bc[key]=S.maxCombo;
@@ -1622,7 +1626,7 @@ function layoutMob(){if(!MOB)return;const pw0=innerWidth,ph0=innerHeight,port=ph
   if(!fs&&!port)SIDE_R=(W-SW)/2/W;
   const side=(W-SW)/2;
   ROOT.style.setProperty('--W',W+'px');ROOT.style.setProperty('--H',H+'px');ROOT.style.setProperty('--SW',SW+'px');
-  const ZT=64,ZW=Math.max(side,SW*OX/FW),ZH=(H-ZT)/2;ROOT.style.setProperty('--ZT',ZT+'px');ROOT.style.setProperty('--ZW',ZW+'px');ROOT.style.setProperty('--ZH',ZH+'px');
+  const ZT=174,ZW=Math.max(side,SW*OX/FW),ZH=(H-ZT)/2;ROOT.style.setProperty('--ZT',ZT+'px');ROOT.style.setProperty('--ZW',ZW+'px');ROOT.style.setProperty('--ZH',ZH+'px');
   ROOT.style.setProperty('--PB',Math.round(Math.max(60,Math.min(96,Math.min(ZW*.68,ZH*.72))))+'px');fitSongs()}
 if(MOB){ROOT.classList.add('mob');addEventListener('resize',layoutMob);document.addEventListener('fullscreenchange',()=>setTimeout(layoutMob,120));addEventListener('orientationchange',()=>setTimeout(layoutMob,200));layoutMob();
   $('rotBtn').onclick=()=>{ROOT.classList.remove('mout');const to=new Promise((_,j)=>setTimeout(j,700));Promise.race([(async()=>{await ROOT.requestFullscreen();await screen.orientation.lock('landscape')})(),to]).catch(()=>{}).finally(()=>setTimeout(()=>{if(innerHeight>innerWidth)ROOT.classList.add('rot');layoutMob()},250))};
@@ -1635,6 +1639,7 @@ if(MOB){ROOT.classList.add('mob');addEventListener('resize',layoutMob);document.
   $('mStart').onclick=()=>{ROOT.classList.remove('msheet','mplay');start()};
   $('mGear').onclick=()=>{if(mode==='play'){pause(true);openSheet(true)}else if(mode==='select')openSheet(false)};
   $('mExit').onclick=()=>{if(mode==='select'&&ROOT.classList.contains('msheet')&&!ROOT.classList.contains('mplay')){ROOT.classList.remove('msheet');stopPreview();return}ROOT.classList.remove('msheet','mplay');if(mode==='play'){backToSelect();return}if(mode!=='select')return;stopPreview();location.href='../handheld/'};
+  $('mHome').onclick=()=>{stopPreview();if(mode==='play'&&S&&!S.ended){stopAudio(false);S.ended=true}location.href='../handheld/'};
   $('mVdn').onclick=()=>setVol(save.vol-1);$('mVup').onclick=()=>setVol(save.vol+1);paintVol();
   new MutationObserver(()=>{ROOT.classList.toggle('mresult',!$('pResult').hidden);if(!$('pResult').hidden&&!$('pResult').querySelector('.mres')){const w=document.createElement('div');w.className='mres';while($('pResult').firstChild)w.appendChild($('pResult').firstChild);$('pResult').appendChild(w)}}).observe($('pResult'),{attributes:true,attributeFilter:['hidden']});
 }

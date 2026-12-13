@@ -384,6 +384,9 @@ html.fs{--SW:min(100vw,calc(100vh * 16 / 9));--SH:calc(var(--SW) * 9 / 16);--W:v
   html.fs .wrap{position:fixed;top:0;left:100vw;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
 }
 html.fs body{background:#000;overflow:hidden}
+html.fs .top .home.totitle{width:auto;padding:0 max(8px,calc(var(--u) * .9))}
+html.fs .top .home.totitle .bt{display:inline!important}
+html.fs .top .home.totitle .bi{display:none!important}
 html.fs body::before{content:"";position:fixed;left:calc((100vw - var(--SW)) / 2);top:calc((100vh - var(--SH)) / 2);width:var(--SW);height:var(--SH);background:var(--paper);z-index:0;pointer-events:none}
 .padcur{outline:4px dashed var(--ink)!important;outline-offset:4px!important}
 .gcard.padcur{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
@@ -596,7 +599,7 @@ html.fs .choices .btn span{gap:calc(var(--u) * .5)}
         <p id="oCause" style="margin:0"></p>
         <p id="oPersona" style="margin:0" hidden></p>
         <p id="oStats" style="margin:0;font-size:.85rem"></p>
-        <div class="overbtns"><button class="btn wide" id="againBtn" type="button"><kbd>A</kbd><span>다시 걷기</span></button><button class="btn wide" id="overHomeBtn" type="button"><kbd>B</kbd><span>처음부터</span></button><button class="btn wide" id="printBtn" type="button"><span>영수증 출력</span></button></div>
+        <div class="overbtns"><button class="btn wide" id="againBtn" type="button"><kbd>A</kbd><span>다시 걷기</span></button><button class="btn wide" id="overHomeBtn" type="button"><kbd>B</kbd><span>처음부터</span></button><button class="btn wide" id="titleBtn" type="button"><span>타이틀로</span></button></div>
       </div>
     </div>
     <p class="keys">숫자키 1–4로 선택 · Esc로 처음부터</p>
@@ -1146,7 +1149,7 @@ function showPanel(name){
     $('oScore').textContent=Math.floor(S.score).toLocaleString();
     $('oCause').textContent=S.cause+'.';
     $('oPersona').textContent=S.persona?'당신은... '+S.persona.title:''; $('oPersona').hidden=!S.persona;
-    {const pb=$('printBtn'); pb.hidden=!!S.tut; pb.classList.toggle('done',!!S.printed); pb.querySelector('span').textContent=S.printed?'출력 완료':'영수증 출력'}
+    {const pb=$('printBtn'); if(pb){pb.hidden=!!S.tut; pb.classList.toggle('done',!!S.printed); pb.querySelector('span').textContent=S.printed?'출력 완료':'영수증 출력'}}
     $('oStats').textContent=`레벨 ${S.lv} · 버틴 시간 ${Math.floor(S.t)}초 · 먹은 사과 ${S.eaten}개 · 지나친 사과 ${S.skipped}개 · 회복 ${Math.round(S.healed)} · 잃은 체력 ${Math.round(S.lost)} · 상태이상 ${S.status}번 · 최고 점수 ${best.toLocaleString()}`;
   }
   $('best').textContent=best.toLocaleString();
@@ -2022,7 +2025,7 @@ function showRankNet(){
     const row=(e,rk,mine)=>`<li class="${mine?'me':''}"><span>${rk}위</span><span class="nm">${esc(e.nick)}</span><b>${Number(e.score).toLocaleString()}</b><span class="lvv">LV ${e.lv}</span></li>`;
     let rows=list.map((e,i)=>row(e,i+1,e.client_id===me)).join('');
     if(res&&res.rank>list.length){if(res.rank>list.length+1)rows+='<li class="gap" aria-hidden="true">…</li>';rows+=row({nick:nick||'이름 없음',score:Math.floor(S.score),lv:S.lv},res.rank,true)}
-    $('rank').innerHTML=`<h2>전체 랭킹<small>${res?'이번 기록 '+res.rank+'위 · 전체 '+res.total+'판':''}</small></h2><ol>${rows}</ol><p class="hint">Enter 또는 [다시 걷기]로 다시 시작</p>`;
+    $('rank').innerHTML=`<h2>전체 랭킹<small>${res?'이번 기록 '+res.rank+'위 · 전체 '+res.total+'판':''}</small></h2><ol>${rows}</ol><p class="hint">A로 다시 걷기 · B 처음부터</p>`;
   }).catch(()=>{});
 }
 function loadRank(){try{const r=JSON.parse(localStorage.getItem('mkmk-rank')||'[]');return Array.isArray(r)?r:[]}catch(e){return []}}
@@ -2041,7 +2044,7 @@ function showRank(){
   const row=(e,i)=>`<li class="${i===me?'me':''}"><span>${i+1}위</span><span class="nm">${esc(e.n)}</span><b>${e.s.toLocaleString()}</b><span class="lvv">LV ${e.lv}</span></li>`;
   let rows=r.slice(0,TOP).map(row).join('');
   if(me>=TOP){if(me>TOP)rows+='<li class="gap" aria-hidden="true">…</li>';rows+=row(r[me],me)}
-  $('rank').innerHTML=`<h2>점수 랭킹<small>${me>=0?'이번 기록 '+(me+1)+'위 · 전체 '+r.length+'판':''}</small></h2><ol>${rows}</ol><p class="hint">Enter 또는 [다시 걷기]로 다시 시작</p>`;
+  $('rank').innerHTML=`<h2>점수 랭킹<small>${me>=0?'이번 기록 '+(me+1)+'위 · 전체 '+r.length+'판':''}</small></h2><ol>${rows}</ol><p class="hint">A로 다시 걷기 · B 처음부터</p>`;
   $('rank').hidden=false;
   showRankNet();
 }
@@ -2102,7 +2105,7 @@ function musicMode(){
   return ['normal',0];
 }
 $('againBtn').addEventListener('click',askThink);
-$('printBtn').addEventListener('click',()=>printReceipt());
+$('titleBtn').addEventListener('click',()=>{location.href='../handheld/'});
 function setHomeLbl(t){const b=$('homeBtn');b.querySelector('.bt').textContent=t;b.setAttribute('aria-label',t);b.title=t}   // keeps the icon (full screen shows only the icon)
 /* the corner button: [그만할래] while walking (tutorial included), [처음부터] on the result and thinking-time screens */
 function syncHomeBtn(name){const q=name==='run'||name==='decide';$('homeBtn').classList.toggle('quit',q);setHomeLbl(q?'그만할래':'처음부터')}
@@ -2218,7 +2221,7 @@ checkAccUnlocks(true);
 showPanel('title'); renderCodex();
 requestAnimationFrame(frame);
 document.documentElement.classList.add('fs');setTimeout(paintNick,60);window.__gm=()=>mode;
-{const b=$('fsExit').querySelector('.bt');if(b)b.textContent='처음으로'}$('fsExit').setAttribute('aria-label','처음 화면으로');
+{const b=$('fsExit').querySelector('.bt');if(b)b.textContent='타이틀로'}$('fsExit').setAttribute('aria-label','타이틀로');$('fsExit').classList.add('totitle');
 (()=>{
 const vis=el=>el&&!el.disabled&&el.offsetParent!==null&&getComputedStyle(el).visibility!=='hidden';
 const openDlg=()=>['quitDlg','rcDlg','nickDlg'].map($).find(d=>d&&d.open);
@@ -2240,6 +2243,7 @@ function act(k){
   if(k==='up'||k==='left'){moveCur(-1);return}
   if(k==='down'||k==='right'){moveCur(1);return}
   const d=openDlg();
+  if(k==='A'&&!d&&!curOk()&&mode==='over'&&S&&S.deathT!=null&&$('rank').hidden){if(S.deathT<1.3)S.deathT=1.31;else if(S.deathT<PERSONA_AT)S.deathT=PERSONA_AT+.01;else S.deathT=PERSONA_END+.01;return}
   if(k==='A'){if(curOk()){const el=cur;setCur(null);el.click();return}
     if(d&&d.id==='nickDlg'&&!$('nickIn').value.trim())$('nickIn').value=nextNick();
     if(d){const f=d.querySelector('button:focus')||d.querySelector('[type=submit]:last-of-type');if(f&&vis(f))f.click();return}
@@ -2260,12 +2264,14 @@ function act(k){
 const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyA:'A',KeyB:'B',KeyX:'X',KeyY:'Y'};
 addEventListener('keydown',e=>{if(!e.isTrusted)return;if(e.target&&e.target.matches&&e.target.matches('input,textarea'))return;
   const k=KEYS[e.code];if(k){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)act(k);return}
-  if(/^[1-9]$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();return}
+  if(/^[1-9+pP]$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();return}
   if(e.key==='Escape'&&!openDlg()){e.preventDefault();e.stopImmediatePropagation();act('back')}},true);
 addEventListener('pointerdown',()=>setCur(null),true);
 const PAD={0:'A',1:'B',2:'X',3:'Y',8:'back',9:'start',12:'up',13:'down',14:'left',15:'right'},prev={};
+let idleT=performance.now();const poke=()=>{idleT=performance.now()};addEventListener('keydown',poke,true);addEventListener('pointerdown',poke,true);addEventListener('pointermove',poke,true);
+setInterval(()=>{if(!DEMO&&performance.now()-idleT>120000)location.href='../handheld/'},1000);
 function poll(){for(const gp of(navigator.getGamepads?navigator.getGamepads():[])){if(!gp)continue;if(!prev[gp.index]){prev[gp.index]=performance.now()<900?gp.buttons.map(x=>x.pressed||x.value>.5):[];if(performance.now()<900)continue}const pv=prev[gp.index];
-  gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on===!!pv[i])return;pv[i]=on;if(on&&PAD[i])act(PAD[i])})}
+  gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on===!!pv[i])return;pv[i]=on;if(on)poke();if(on&&PAD[i])act(PAD[i])})}
   requestAnimationFrame(poll)}
 addEventListener('gamepadconnected',()=>{if(!poll.on){poll.on=1;requestAnimationFrame(poll)}});poll.on=1;requestAnimationFrame(poll);
 })();
