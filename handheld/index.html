@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>먹을까 말까</title>
+<style>
+@font-face{font-family:'DungGeunMo';src:url('DungGeunMo.woff') format('woff');font-weight:400;font-display:block}
+@font-face{font-family:'DungGeunMo';src:url('DungGeunMoBold.woff') format('woff');font-weight:700;font-display:block}
+:root{--ink:#141414;--paper:#fff;--red:#E23B2E;--lime:#CCF238;--SW:min(100vw,calc(100vh * 16 / 9));--SH:calc(var(--SW) * 9 / 16);--u:calc(var(--SW) / 100)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.stage{position:fixed;left:calc((100vw - var(--SW)) / 2);top:calc((100vh - var(--SH)) / 2);width:var(--SW);height:var(--SH);background:var(--paper);color:var(--ink);font-family:'DungGeunMo',monospace;display:grid;grid-template-rows:auto 1fr auto;padding:calc(var(--u) * 3.6) calc(var(--u) * 6) calc(var(--u) * 2.6)}
+header{text-align:center}
+h1{margin:0;font-size:calc(var(--u) * 6.4);font-weight:700;line-height:1;letter-spacing:.04em}
+header p{margin:calc(var(--u) * 1.2) 0 0;font-size:calc(var(--u) * 1.9)}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u) * 4);align-items:center;padding:calc(var(--u) * 2.6) 0}
+.pick{font:inherit;color:inherit;background:var(--paper);border:calc(var(--u) * .4) solid var(--ink);box-shadow:calc(var(--u) * .7) calc(var(--u) * .7) 0 var(--ink);padding:0;cursor:pointer;text-align:left;display:grid;transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
+.pick img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-bottom:calc(var(--u) * .4) solid var(--ink)}
+.pick.g img{object-position:50% 12%;image-rendering:pixelated}
+.pick .t{display:flex;align-items:baseline;justify-content:space-between;gap:var(--u);padding:calc(var(--u) * 1.3) calc(var(--u) * 1.6)}
+.pick b{font-size:calc(var(--u) * 2.7);font-weight:700}
+.pick small{font-size:calc(var(--u) * 1.5)}
+.pick.on{border-color:var(--red);box-shadow:calc(var(--u) * 1) calc(var(--u) * 1) 0 var(--red);transform:translate(calc(var(--u) * -.3),calc(var(--u) * -.3))}
+.pick.on img{border-bottom-color:var(--red)}
+.pick.on .t{background:var(--lime)}
+.pick:focus{outline:none}
+.pick.go{transform:translate(calc(var(--u) * .7),calc(var(--u) * .7));box-shadow:none}
+footer{display:flex;justify-content:center;gap:calc(var(--u) * 3.4);font-size:calc(var(--u) * 1.6);align-items:center}
+footer span{display:inline-flex;align-items:center;gap:calc(var(--u) * .8)}
+kbd{font-family:inherit;font-size:calc(var(--u) * 1.4);border:calc(var(--u) * .2) solid var(--ink);padding:0 calc(var(--u) * .5);line-height:1.4;min-width:1.8em;text-align:center}
+</style>
+</head>
+<body>
+<main class="stage">
+  <header>
+    <h1>먹을까 말까</h1>
+    <p>먹을까, 말까. 계속 그것만 고민하는 게임.</p>
+  </header>
+  <div class="picks" role="group" aria-label="무엇을 할까">
+    <button class="pick g on" type="button" data-go="../game-abxy/"><img src="game.jpg" alt=""><span class="t"><b>먹을까 말까</b><small>게임</small></span></button>
+    <button class="pick r" type="button" data-go="../rhythm-abxy/"><img src="rhythm.jpg" alt=""><span class="t"><b>먹을까 말까 리듬</b><small>리듬게임</small></span></button>
+  </div>
+  <footer><span><kbd>←</kbd><kbd>→</kbd>고르기</span><span><kbd>A</kbd>시작</span></footer>
+</main>
+<script>
+const picks=[...document.querySelectorAll('.pick')];
+let sel=0,going=false;
+try{const v=+sessionStorage.getItem('eon-hh-sel');if(v===0||v===1)sel=v}catch(e){}
+function paint(){picks.forEach((p,i)=>p.classList.toggle('on',i===sel))}
+function move(d){if(going)return;sel=(sel+d+picks.length)%picks.length;paint()}
+function go(i){if(going)return;going=true;sel=i;paint();try{sessionStorage.setItem('eon-hh-sel',String(i))}catch(e){}const p=picks[i];p.classList.add('go');setTimeout(()=>{location.href=p.dataset.go},160)}
+paint();
+picks.forEach((p,i)=>p.addEventListener('click',()=>go(i)));
+const KEY={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1};
+addEventListener('keydown',e=>{if(e.code in KEY){e.preventDefault();move(KEY[e.code]);return}if(e.code==='KeyA'||e.key==='Enter'||e.key===' '){e.preventDefault();go(sel)}});
+const PAD={12:-1,14:-1,13:1,15:1},prev={};
+function poll(){for(const gp of(navigator.getGamepads?navigator.getGamepads():[])){if(!gp)continue;if(!prev[gp.index]){prev[gp.index]=performance.now()<900?gp.buttons.map(x=>x.pressed||x.value>.5):[];if(performance.now()<900)continue}const pv=prev[gp.index];
+  gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on===!!pv[i])return;pv[i]=on;if(!on)return;if(i in PAD)move(PAD[i]);else if(i===0||i===9)go(sel)})}
+  requestAnimationFrame(poll)}
+addEventListener('gamepadconnected',()=>{if(!poll.on){poll.on=1;requestAnimationFrame(poll)}});poll.on=1;requestAnimationFrame(poll);
+</script>
+</body>
+</html>
