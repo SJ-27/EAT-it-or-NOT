@@ -28,6 +28,8 @@ header p{margin:calc(var(--u) * 1.2) 0 0;font-size:calc(var(--u) * 1.9)}
 .pick.go{transform:translate(calc(var(--u) * .7),calc(var(--u) * .7));box-shadow:none}
 footer{display:flex;justify-content:center;gap:calc(var(--u) * 3.4);font-size:calc(var(--u) * 1.6);align-items:center}
 footer span{display:inline-flex;align-items:center;gap:calc(var(--u) * .8)}
+kbd.ar{display:inline-flex;align-items:center;justify-content:center;height:1.6em}
+kbd.ar svg{width:.9em;height:.9em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square}
 kbd{font-family:inherit;font-size:calc(var(--u) * 1.4);border:calc(var(--u) * .2) solid var(--ink);padding:0 calc(var(--u) * .5);line-height:1.4;min-width:1.8em;text-align:center}
 </style>
 </head>
@@ -38,10 +40,10 @@ kbd{font-family:inherit;font-size:calc(var(--u) * 1.4);border:calc(var(--u) * .2
     <p>먹을까, 말까. 계속 그것만 고민하는 게임.</p>
   </header>
   <div class="picks" role="group" aria-label="무엇을 할까">
-    <button class="pick g on" type="button" data-go="../game-abxy/"><img src="game.jpg" alt=""><span class="t"><b>먹을까 말까</b><small>게임</small></span></button>
+    <button class="pick g on" type="button" data-go="../game-abxy/"><img src="game.jpg" alt=""><span class="t"><b>먹을까 말까 오리지널</b><small>게임</small></span></button>
     <button class="pick r" type="button" data-go="../rhythm-abxy/"><img src="rhythm.jpg" alt=""><span class="t"><b>먹을까 말까 리듬</b><small>리듬게임</small></span></button>
   </div>
-  <footer><span><kbd>←</kbd><kbd>→</kbd>고르기</span><span><kbd>A</kbd>시작</span></footer>
+  <footer><span aria-label="왼쪽 오른쪽으로 고르기"><kbd class="ar"><svg viewBox="0 0 10 10" aria-hidden="true" style="transform:rotate(0deg)"><path d="M8.5 5H1.8M4.6 2.2L1.8 5l2.8 2.8"/></svg></kbd><kbd class="ar"><svg viewBox="0 0 10 10" aria-hidden="true" style="transform:rotate(180deg)"><path d="M8.5 5H1.8M4.6 2.2L1.8 5l2.8 2.8"/></svg></kbd>고르기</span><span><kbd>A</kbd>시작</span></footer>
 </main>
 <script>
 const picks=[...document.querySelectorAll('.pick')];

@@ -53,7 +53,7 @@ html.fs #pResult{position:absolute;left:50%;top:8%;transform:translateX(-50%);wi
 
 <style>
 .screen{border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);position:relative;line-height:0;background:var(--paper);container-type:inline-size}
-#cv{width:100%;height:auto;aspect-ratio:320/240;display:block;image-rendering:pixelated}
+#cv{width:100%;height:auto;aspect-ratio:427/240;display:block;image-rendering:pixelated}
 .ov{position:absolute;line-height:1.35;font-family:var(--ko)}
 .spdov.top{top:14%}
 .spdov{left:50%;top:66%;transform:translateX(-50%);display:flex;align-items:center;gap:1.4cqw;z-index:3;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:1cqw 1.6cqw}
@@ -73,7 +73,7 @@ html.fs #pResult{position:absolute;left:50%;top:8%;transform:translateX(-50%);wi
 <div class="mresbtns mob-only" id="mResBtns"><button class="btn big" type="button" id="mAgain">다시 하기</button><button class="btn big" type="button" id="mBack">선곡하기</button></div>
 <div class="mtop mob-only"><button type="button" id="mGear" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg></button><button type="button" id="mExit" aria-label="그만두기"><svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></button></div>
 <section class="screen" aria-label="게임 화면">
-  <canvas id="cv" width="1280" height="960"></canvas>
+  <canvas id="cv" width="1708" height="960"></canvas>
   <div class="ov spdov" id="spdOv" hidden><button type="button" id="ovDn" aria-label="느리게">−</button><b id="ovSpd">×1.0</b><button type="button" id="ovUp" aria-label="빠르게">+</button><button type="button" class="ok" id="ovOk">완료</button></div>
   <button class="btn big mob-only" type="button" id="mPick">노래 고르기</button>
   <div class="ov mid" id="midMsg" hidden><div><b id="midT">일시정지</b><span id="midS">Start로 계속</span></div></div>
@@ -386,17 +386,17 @@ html.mob.msheet:not(.mplay) #pSelect{animation:mfade .3s ease both}
 html.mob .mresbtns{position:absolute;right:16px;bottom:14px;z-index:35;display:none!important;flex-direction:column;gap:10px;align-items:stretch}
 html.mob.mresult .mresbtns{display:flex!important}
 html.mob .mresbtns .btn{font-size:17px;padding:10px 18px;white-space:nowrap}
-html.mob .mtop{position:absolute;right:10px;top:10px;z-index:25;display:flex;gap:8px}
+html.mob .mtop{position:absolute;right:10px;top:calc(var(--SW) * 9 / 16 * .1 + 4px);z-index:25;display:flex;gap:8px}
 html.mob .mtop button{width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.92);box-shadow:0 3px 0 var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 html.mob .mtop svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 html.mob .pads{display:none}
-html.mob #pSelect,html.mob #pResult{inset:auto;left:calc((var(--W) - var(--SW))/2);top:calc((var(--H) - var(--SW)*.75)/2);width:var(--SW);height:calc(var(--SW)*.75)}
+html.mob #pSelect,html.mob #pResult{inset:auto;left:calc((var(--W) - var(--SW))/2);top:calc((var(--H) - var(--SW)*9/16)/2);width:var(--SW);height:calc(var(--SW)*9/16)}
 html.mob #pSelect>.cols{padding:14px 14px 70px;gap:14px;grid-template-columns:minmax(0,65fr) minmax(0,35fr)}
 html.mob #pSelect .rcol{padding-left:12px}
 html.mob #pSelect .rcol .opt.diff{flex-wrap:wrap;row-gap:8px}
 html.mob #pSelect .sndl{margin-left:0}
 html.mob #pSelect .two-btn{grid-template-columns:1fr}
-html.mob.playing .pads{display:block;position:absolute;inset:0;z-index:22;pointer-events:none}
+html.mob.playing .pads{display:none!important;position:absolute;inset:0;z-index:22;pointer-events:none}
 html.mob .pads button{position:absolute;pointer-events:auto;min-height:0;width:var(--ZW);height:var(--ZH);padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;transform:none!important;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;touch-action:none}
 html.mob .pads .cap{width:var(--PB);height:var(--PB);border-radius:26%;background:rgba(255,255,255,.95);box-shadow:0 5px 0 var(--line),inset 0 0 0 2px var(--line);display:flex;align-items:center;justify-content:center;pointer-events:none}
 html.mob .pads button.on .cap{background:currentColor;transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
@@ -438,8 +438,8 @@ html.mob .startrow .btn{padding:8px 18px}
 const DEMO=/[?&]demo\b/.test(location.search);
 const MOB=true;
 const $=id=>document.getElementById(id);
-const W=320,H=240;let K=4;if(MOB){K=Math.max(2,Math.min(3,Math.round(Math.min(innerWidth,innerHeight)*4/3*Math.min(devicePixelRatio||1,2)/320)))}
-const cv=$('cv');if(K!==4){cv.width=W*K;cv.height=H*K}let g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+const W=427,H=240;let K=4;if(MOB){K=Math.max(2,Math.min(4,Math.round(Math.min(innerWidth,innerHeight*16/9)*Math.min(devicePixelRatio||1,2)/W)))}
+const cv=$('cv');cv.width=W*K;cv.height=H*K;let g=cv.getContext('2d');g.imageSmoothingEnabled=false;
 const reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const EFF0={
@@ -1261,7 +1261,7 @@ function drawSky(top,gy,b,camY){
   if(cur.night){g.fillStyle='#fff';for(let i=0;i<18;i++){g.globalAlpha=.4+.6*Math.abs(Math.sin(clock*1.5+i*2.1));g.beginPath();g.arc(STX+hash(i*3.1)*SW,top+4+((hash(i*5.7)*gy+camY*.2)%gy+gy)%gy,.7+hash(i)*.8,0,Math.PI*2);g.fill()}g.globalAlpha=1}
   else{for(let i=0;i<4;i++){const span=gy+60,y=((i*71+30-camY*.25)%span+span)%span-30,x=STX+10+((i*53+clock*4)%(SW+40))-20;g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.arc(x+8,y-3,8,0,Math.PI*2);g.arc(x+17,y,6,0,Math.PI*2);g.rect(x,y,17,6);g.fill()}}
   for(let i=0;i<7;i++){const y=((i*41-camY*.45)%(gy+60)+gy+60)%(gy+60)-30;g.globalAlpha=.6;puff(STX+(i%2?16:SW-16)+Math.sin(clock*.3+i)*4,y,10+(i%3)*3,cur.night);g.globalAlpha=1}
-  if(cur.sea){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1;for(let r=0;r<7;r++){const y=((r*34-camY*.5)%(gy+40)+gy+40)%(gy+40)-20;g.beginPath();for(let x=STX;x<=W;x+=3){const yy=y+Math.sin((x+clock*20*(r%3+1))/9)*1.2;x>STX?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}}
+  if(cur.sea){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1;for(let r=0;r<7;r++){const y=((r*34-camY*.5)%(gy+40)+gy+40)%(gy+40)-20;g.beginPath();for(let x=STX;x<W+3;x+=3){const yy=y+Math.sin((x+clock*20*(r%3+1))/9)*1.2;x>STX?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}}
 }
 function overlayBack(k,t,top,gy){
   const mx=STX+SW/2;
@@ -1401,9 +1401,9 @@ function drawStage(t){
     const dx=(S?t:clock)*sp;
     if(cur.night){g.fillStyle='#fff';for(let i=0;i<22;i++){g.globalAlpha=.4+.6*Math.abs(Math.sin(clock*1.5+i*2.1));g.beginPath();g.arc(((hash(i*3.1)*W*2-dx*.05)%W+W)%W,6+hash(i*5.7)*110,.7+hash(i)*.8,0,Math.PI*2);g.fill()}g.globalAlpha=1}
     for(let i=0;i<5;i++){const span=W+80,x=((i*91+30-dx*.18)%span+span)%span-40,y=40+(i*23)%60;g.globalAlpha=.85;puff(x,y,8+(i%3)*3,cur.night);g.globalAlpha=1}
-    g.fillStyle=cur.hill;g.beginPath();g.moveTo(0,gy);for(let x=0;x<=W;x+=4){const wx=x+dx*.35;g.lineTo(x,122-Math.sin(wx/41)*9-Math.sin(wx/17+1)*4)}g.lineTo(W,gy);g.closePath();g.fill();
+    g.fillStyle=cur.hill;g.beginPath();g.moveTo(0,gy);for(let x=0;x<W+4;x+=4){const wx=x+dx*.35;g.lineTo(x,122-Math.sin(wx/41)*9-Math.sin(wx/17+1)*4)}g.lineTo(W,gy);g.closePath();g.fill();
     g.fillStyle=mix(cur.hill,'#ffffff',.35);g.fillRect(0,KY-8,W,gy-KY+8);
-    if(cur.sea){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1;for(let r=0;r<2;r++){g.beginPath();for(let x=0;x<=W;x+=3){const y=128+r*7+Math.sin((x+dx*.35+clock*20*(r+1))/9)*1.2;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}}
+    if(cur.sea){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1;for(let r=0;r<2;r++){g.beginPath();for(let x=0;x<W+3;x+=3){const y=128+r*7+Math.sin((x+dx*.35+clock*20*(r+1))/9)*1.2;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}}
   overlayBack(S?S.scene:null,t,0,gy);
   const fk=S&&S.flipK!=null?S.flipK:1;if(fk!==1){g.save();g.translate(W/2,0);g.scale(Math.abs(fk)<.02?.02*Math.sign(fk||1):fk,1);g.translate(-W/2,0)}MIR=fk<0;
   const pr=S?S.press:[0,0,0,0];
@@ -1618,9 +1618,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,.song');i
 let SIDE_R=0;
 function layoutMob(){if(!MOB)return;const pw0=innerWidth,ph0=innerHeight,port=ph0>pw0,pw=port?pw0:Math.min(pw0,ph0*16/9),ph=port?ph0:Math.min(ph0,pw0*9/16);ROOT.style.setProperty('--OX',(port?0:(pw0-pw)/2)+'px');ROOT.style.setProperty('--OY',(port?0:(ph0-ph)/2)+'px');
   if(!port)ROOT.classList.remove('rot');const rot=ROOT.classList.contains('rot'),out=ROOT.classList.contains('mout');$('rotMsg').hidden=!(out||(port&&!rot));$('rotT').textContent=port?'가로로 돌려서 해 줘!':'먹을까 말까 리듬';
-  const W=rot?ph:pw,H=rot?pw:ph,fs=!!document.fullscreenElement;let SW=Math.min(W,H*4/3);
+  const W=rot?ph:pw,H=rot?pw:ph,fs=!!document.fullscreenElement;let SW=Math.min(W,H*16/9);
   if(!fs&&!port)SIDE_R=(W-SW)/2/W;
-  if(fs||rot){const ms=SIDE_R?SIDE_R*W:Math.min(170,W*.19);SW=Math.min(SW,W-2*ms)}
   const side=(W-SW)/2;
   ROOT.style.setProperty('--W',W+'px');ROOT.style.setProperty('--H',H+'px');ROOT.style.setProperty('--SW',SW+'px');
   const ZT=64,ZW=Math.max(side,Math.min(150,W*.17)),ZH=(H-ZT)/2;ROOT.style.setProperty('--ZT',ZT+'px');ROOT.style.setProperty('--ZW',ZW+'px');ROOT.style.setProperty('--ZH',ZH+'px');
