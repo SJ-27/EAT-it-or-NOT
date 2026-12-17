@@ -107,13 +107,18 @@ html.full .app{padding-right:clamp(32px,4vw,72px)}
 @media (min-width:860px){
 html.full .app{grid-template-columns:minmax(0,50%) minmax(0,50%);column-gap:0;padding-right:clamp(32px,4vw,72px);box-sizing:border-box;width:100%}
 html.full .brand,html.full .main,html.full .foot{margin-left:clamp(36px,5vw,80px)}
-html.full .disc{left:50%;width:min(88%,700px);height:auto;aspect-ratio:1/1;transform:translate(-50%,-50%)}
+html.full body{display:flex;align-items:center}
+html.full .app{height:var(--D);min-height:0;flex:1;grid-template-columns:calc(var(--D) / 2) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding-block:0;row-gap:14px}
+html.full .stage{min-height:0;height:var(--D)}
+html.full .jacketwrap{position:relative;top:0;height:var(--D)}
+html.full .disc{left:calc(var(--D) / -2);width:var(--D);height:var(--D)}
+html.full .main{overflow:auto;min-height:0}
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.disc canvas{animation:none!important}.playing .trk .eq i{animation:none!important;height:8px}}
 </style>
 
-<script>if(/[?&]full\b/.test(location.search)){document.documentElement.classList.add('full');const z=()=>{document.documentElement.style.zoom=String(Math.max(1,Math.min(1.6,innerWidth/1280)))};z();addEventListener('resize',z)}</script>
+<script>if(/[?&]full\b/.test(location.search)){document.documentElement.classList.add('full');const z=()=>{const k=Math.max(1,Math.min(1.6,innerWidth/1280)),r=document.documentElement.style;r.zoom=String(k);r.setProperty('--D',Math.round(Math.min(760,innerHeight*.86/k))+'px')};z();addEventListener('resize',z)}</script>
 <div class="app" id="app">
   <header class="brand"><b>음악 감상실</b><span>MUKEULKKA MALKKA · OST</span></header>
 

@@ -85,7 +85,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 .pm .eh,.pm .fin,.pm .nx,.pm .sm,.pm .nl{break-inside:avoid}
 .pm .fin{margin:16px 0 24px}
 </style>
-<style>html,body,*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style><style>@font-face{font-family:'KoPub Batang';src:url('../Novel-mobile/fonts/KoPubBatang-Light.otf') format('opentype');font-weight:300;font-display:swap}
+<style>html,body,*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style><link rel="preload" href="../Novel-mobile/fonts/KoPubBatang-Light.otf" as="font" type="font/otf" crossorigin><style>@font-face{font-family:'KoPub Batang';src:url('../Novel-mobile/fonts/KoPubBatang-Light.otf') format('opentype');font-weight:300;font-display:block}.ty{opacity:0}.ty.on{opacity:1}
 
 .eh{font-family:'KoPub Batang','Gowun Batang',serif;font-weight:300;text-align:center;margin:9vh 0 7vh;font-size:46px;line-height:1;text-wrap:balance}
 .eh .px{display:block;font-family:'KoPub Batang','Gowun Batang',serif;font-weight:300;font-size:1em;color:var(--ink);margin:0}
@@ -451,6 +451,18 @@ document.title=`${i+1}화 · 먹을까 말까`;
 window.scrollTo(0,0);
 layout(false);
 prog();
+typeIn();
+}
+let tyN=0,ac=null;
+function tick(){try{ac=ac||new AudioContext();const n=ac.createBufferSource(),b=ac.createBuffer(1,Math.floor(ac.sampleRate*.025),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,5);n.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1800+Math.random()*1600;f.Q.value=1.4;const g=ac.createGain();g.gain.value=.5+Math.random()*.4;n.connect(f).connect(g).connect(ac.destination);n.start()}catch(e){}}
+function typeIn(){
+const tk=++tyN;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const vr=paged()?$('#view').getBoundingClientRect():{left:0,right:innerWidth,top:0,bottom:innerHeight},sp=[];
+$('#txt').querySelectorAll('p').forEach(p=>{const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(t=>{const fr=document.createDocumentFragment();for(const ch of t.data){const s=document.createElement('span');s.textContent=ch;fr.appendChild(s);sp.push(s)}t.replaceWith(fr)})});
+const vis=sp.filter(s=>{const r=s.getBoundingClientRect();return r.left>=vr.left-1&&r.right<=vr.right+1&&r.top<vr.bottom});
+vis.forEach(s=>s.className='ty');
+const n=vis.length,t0=performance.now(),dur=2200;let k=0,last=0;
+const f=now=>{if(tk!==tyN){vis.forEach(s=>s.className='');return}const e=Math.min(1,(now-t0)/dur),m=Math.round(n*e);for(;k<m;k++)vis[k].classList.add('on');if(now-last>38&&e<1){tick();last=now}if(e<1)requestAnimationFrame(f)};requestAnimationFrame(f)
 }
 function prog(){
 if(cur<0)return;
