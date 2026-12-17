@@ -2,6 +2,8 @@
 
 먹을까, 말까. 계속 그것만 고민하는 게임.
 
+**▶ 사이트 바로가기: [sj-27.github.io/EAT-it-or-NOT](https://sj-27.github.io/EAT-it-or-NOT/)**
+
 졸업전시 트랜스미디어 프로젝트 〈먹을까 말까〉의 모음 사이트예요. 게임 하나에서 출발해 소설·만화·영화·보드게임·리듬게임·앨범·홍보로 펼쳐진 작품들을 한곳에 모았어요.
 
 | 폴더 | 내용 |
@@ -22,9 +24,9 @@
 
 ## GitHub Pages로 올리기
 
-1. 이 폴더 안의 파일을 전부 저장소 `EAT-or-NOT`에 올려요.
+1. 이 폴더 안의 파일을 전부 저장소 `EAT-it-or-NOT`에 올려요.
 2. 저장소 Settings → Pages → Branch를 `main` / `(root)`로 두고 저장해요.
-3. 몇 분 뒤 `https://sj-27.github.io/EAT-or-NOT/` 에서 열려요.
+3. 몇 분 뒤 `https://sj-27.github.io/EAT-it-or-NOT/` 에서 열려요.
 
 GitHub Pages에서는 QR 주소가 자동으로 잡혀서 따로 설정할 게 없어요.
 
@@ -33,7 +35,7 @@ GitHub Pages에서는 QR 주소가 자동으로 잡혀서 따로 설정할 게 �
 처음 한 번만:
 
 1. 이 폴더를 아이맥의 원하는 곳(예: 문서)에 통째로 복사해요.
-2. `config.js`의 `site:`에는 GitHub Pages 주소(`https://sj-27.github.io/EAT-or-NOT/`)가 이미 들어 있어요. 관람객 휴대폰용 QR이 이 주소로 만들어져요.
+2. `config.js`의 `site:`에는 GitHub Pages 주소(`https://sj-27.github.io/EAT-it-or-NOT/`)가 이미 들어 있어요. 관람객 휴대폰용 QR이 이 주소로 만들어져요.
 3. 인터넷이 될 때 `폰트 받기.command`를 더블클릭해요. 나눔고딕코딩 등 구글 폰트를 폴더 안에 저장해서, 인터넷이 끊겨도 글꼴이 바뀌지 않아요.
 4. `.command` 파일이 "확인되지 않은 개발자" 경고로 안 열리면, 우클릭 → 열기 → 열기를 한 번 눌러 주세요.
 5. python3가 없다는 안내가 뜨면 터미널에서 `xcode-select --install`을 한 번 실행해요.
