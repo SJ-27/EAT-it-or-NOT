@@ -107,7 +107,7 @@ html.full .app{padding-right:clamp(32px,4vw,72px)}
 @media (min-width:860px){
 html.full .app{grid-template-columns:minmax(0,50%) minmax(0,50%);column-gap:0;padding-right:clamp(32px,4vw,72px);box-sizing:border-box;width:100%}
 html.full .brand,html.full .main,html.full .foot{margin-left:clamp(36px,5vw,80px)}
-html.full .disc{left:calc(min(92vh,760px) / -4)}
+html.full .disc{left:50%;width:min(88%,700px);height:auto;aspect-ratio:1/1;transform:translate(-50%,-50%)}
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.disc canvas{animation:none!important}.playing .trk .eq i{animation:none!important;height:8px}}

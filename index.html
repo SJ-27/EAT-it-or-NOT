@@ -257,7 +257,7 @@ function sz(){const k=Math.min(fw*.9/W,innerHeight*.42/H);el.style.setProperty('
 function tick(){if(!on||split)return;sz();xs.forEach(x=>{x.imageSmoothingEnabled=false;x.drawImage(cv,0,0)});if(target>=N&&phase==='walk'){split=true;tm=setTimeout(open,200)}}
 function open(){if(!on||el.classList.contains('open'))return;split=true;tl.classList.add('in');el.classList.add('open');clearTimeout(tm);clearTimeout(tt);IWF=0;size();px=DOOR;target=0;phase='door';pt=0;dist=0;mark(0);SPD=1;draw();tm=setTimeout(done,1250)}
 function done(){on=false;el.hidden=true;el.classList.remove('open');tl.classList.remove('in');SPD=1}
-function play(){if(reduce)return;clearTimeout(tm);clearTimeout(tt);fw=Math.min(innerWidth,fig.getBoundingClientRect().width||innerWidth)*.6;IWF=.6;size();px=DOOR;target=0;phase='door';pt=0;dist=0;mark(0);split=false;SPD=Math.max(1,(1.1+(signX(N-1)-16-DOOR)/30+N*1.4)/6.6);on=true;el.classList.remove('open');tl.classList.remove('in');el.hidden=false;sz();draw();tick();tt=setTimeout(()=>{if(on)tl.classList.add('in')},4000)}
+function play(){if(reduce)return;clearTimeout(tm);clearTimeout(tt);fw=Math.min(innerWidth,fig.getBoundingClientRect().width||innerWidth);IWF=1;size();px=DOOR;target=0;phase='door';pt=0;dist=0;mark(0);split=false;SPD=Math.max(1,(1.1+(signX(N-1)-16-DOOR)/30+N*1.4)/6.6);on=true;el.classList.remove('open');tl.classList.remove('in');el.hidden=false;sz();draw();tick();tt=setTimeout(()=>{if(on)tl.classList.add('in')},4000)}
 el.addEventListener('pointerdown',open);
 addEventListener('keydown',()=>{if(on)open()},true);
 return{play,tick,get on(){return on}}})();
