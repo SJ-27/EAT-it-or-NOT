@@ -308,8 +308,6 @@ html:not(.fs) .dname .dcount{display:none}
 #rcDlg .rcwrap{border:2px solid var(--ink);max-height:52vh;overflow:auto;line-height:0;background:#fff}
 #rcDlg .rcwrap img{display:block;width:100%;max-width:384px;margin:0 auto;image-rendering:pixelated;-webkit-touch-callout:default}
 #rcDlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
-#rcDlg #rcDir{margin-right:auto;font-size:.75rem;opacity:.6;background:none;border:0;padding:4px 0;color:inherit;font-family:inherit;text-decoration:underline;cursor:pointer}
-#rcDlg #rcDir:hover{opacity:1}
 
 /* ---------- 7 receipt (57 mm mini printer) ---------- */
 /* the whole slip is one 1-bit picture, 384 dots wide (57 mm paper, 203 dpi print head), so text never gets resampled */
@@ -514,9 +512,9 @@ html.fs .choices .btn span{gap:calc(var(--u) * .5)}
 </dialog>
 <dialog id="rcDlg" aria-labelledby="rcTitle">
   <h2 id="rcTitle">영수증이 나왔어요</h2>
-  <p id="rcMsg">휴대폰: 영수증 그림을 길게 눌러 사진에 저장한 뒤, 프린터 앱에서 사진으로 인쇄하세요. 가로 384점(48mm) 크기라 앱에서 폭에 맞추기만 하면 돼요.</p>
+  <p id="rcMsg"></p>
   <div class="rcwrap" id="rcView"></div>
-  <form method="dialog" class="row"><button type="button" id="rcDir" hidden>폴더 연결</button><button class="btn wide" type="button" id="rcPrint"><span>PC로 인쇄</span></button><button class="btn wide" type="submit" id="rcClose"><kbd>ESC</kbd><span>닫기</span></button></form>
+  <form method="dialog" class="row"><button class="btn wide" type="button" id="rcPrint"><span>공유하기</span></button><button class="btn wide" type="submit" id="rcClose"><kbd>ESC</kbd><span>닫기</span></button></form>
 </dialog>
 <div class="dim" id="dim" aria-hidden="true"></div>
 <main class="wrap">
@@ -603,7 +601,7 @@ html.fs .choices .btn span{gap:calc(var(--u) * .5)}
         <p id="oCause" style="margin:0"></p>
         <p id="oPersona" style="margin:0" hidden></p>
         <p id="oStats" style="margin:0;font-size:.85rem"></p>
-        <div class="overbtns"><button class="btn wide" id="againBtn" type="button"><kbd>ENTER</kbd><span>다시 걷기</span></button><button class="btn wide" id="overHomeBtn" type="button"><kbd>ESC</kbd><span>처음부터</span></button><button class="btn wide" id="printBtn" type="button"><kbd>+</kbd><span>영수증 출력</span></button></div>
+        <div class="overbtns"><button class="btn wide" id="againBtn" type="button"><kbd>ENTER</kbd><span>다시 걷기</span></button><button class="btn wide" id="overHomeBtn" type="button"><kbd>ESC</kbd><span>처음부터</span></button><button class="btn wide" id="printBtn" type="button"><kbd>+</kbd><span>영수증</span></button></div>
       </div>
     </div>
     <p class="keys">숫자키 1–4로 선택 · Esc로 처음부터</p>
@@ -1153,7 +1151,7 @@ function showPanel(name){
     $('oScore').textContent=Math.floor(S.score).toLocaleString();
     $('oCause').textContent=S.cause+'.';
     $('oPersona').textContent=S.persona?'당신은... '+S.persona.title:''; $('oPersona').hidden=!S.persona;
-    {const pb=$('printBtn'); pb.hidden=!!S.tut; pb.classList.toggle('done',!!S.printed); pb.querySelector('span').textContent=S.printed?'출력 완료':'영수증 출력'}
+    {const pb=$('printBtn'); pb.hidden=!!S.tut; pb.querySelector('span').textContent='영수증'}
     $('oStats').textContent=`레벨 ${S.lv} · 버틴 시간 ${Math.floor(S.t)}초 · 먹은 사과 ${S.eaten}개 · 지나친 사과 ${S.skipped}개 · 회복 ${Math.round(S.healed)} · 잃은 체력 ${Math.round(S.lost)} · 상태이상 ${S.status}번 · 최고 점수 ${best.toLocaleString()}`;
   }
   $('best').textContent=best.toLocaleString();
@@ -1951,24 +1949,30 @@ function buildReceipt(){
   return {no,img:$('receipt').querySelector('img'),canvas:c};
 }
 async function printReceipt(){
-  if(mode!=='over'||!S||S.tut||S.printed)return;
-  if(S.deathT!=null&&S.deathT<=1.3)return;            // wait until the 끝 screen is up
+  if(mode!=='over'||!S||S.tut)return;
+  if(S.deathT!=null&&S.deathT<=1.3)return;
+  if(S.printed&&$('rcView').firstChild){rcMsg('phone');try{$('rcDlg').showModal()}catch(e){$('rcDlg').setAttribute('open','')}return}
   S.printed=true; showPanel('over');
   if(NET.on&&!NETRES[S.cid])await Promise.race([flushQ(),new Promise(ok=>setTimeout(ok,2500))]);
   const r=buildReceipt();
   if(!NET.on)try{localStorage.setItem('mkmk-receipt-no',String(r.no))}catch(e){}
   $('rcView').innerHTML=`<img src="${r.canvas.toDataURL('image/png')}" alt="플레이 기록 영수증">`;
-  const cloud=!RC.direct&&!RC.dir&&NET.on&&!window.DEMO;
-  rcMsg(RC.direct?'direct':(RC.dir||cloud)?'wait':'phone');
+  rcMsg(RC.direct?'direct':'phone');
   try{$('rcDlg').showModal()}catch(e){$('rcDlg').setAttribute('open','')}
   if(RC.direct){setTimeout(()=>{try{window.print()}catch(e){}},400);return}
-  if(RC.dir)rcSave(r.canvas,r.no).then(ok=>rcMsg(ok?'sent':'fail'));
-  else if(cloud)rpc('send_receipt',{p_img:r.canvas.toDataURL('image/png'),p_no:r.no,p_src:SRC}).then(id=>rcMsg(id?'sent':'cloudfail')).catch(()=>rcMsg('cloudfail'));
 }
-$('rcPrint').addEventListener('click',()=>{try{window.print()}catch(e){}});
+async function shareRun(){
+  if(!S)return;
+  const url=((window.EON&&window.EON.site)||'https://sj-27.github.io/EAT-it-or-NOT/').replace(/\/?$/,'/')+'game/';
+  const sc=Math.floor(S.score).toLocaleString(),t=S.persona&&S.persona.title;
+  const text=t?`'먹을까 말까'에서 ${sc}점! 나는 「${t}」래. 너도 걸어 볼래?`:`'먹을까 말까'에서 ${sc}점! 너도 걸어 볼래?`;
+  if(navigator.share){try{await navigator.share({title:'먹을까 말까',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+'\n'+url);rcMsg('링크를 복사했어요. 원하는 곳에 붙여 넣어 공유하세요.')}catch(e){rcMsg(text+' '+url)}
+}
+$('rcPrint').addEventListener('click',shareRun);
 const RC={dir:null,can:typeof window.showDirectoryPicker==='function',direct:/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!window.DEMO&&(()=>{try{return localStorage.getItem('eon-print')==='direct'}catch(e){return false}})()};
 const RC_MSG={
-  phone:'휴대폰: 영수증 그림을 길게 눌러 사진에 저장한 뒤, 프린터 앱에서 사진으로 인쇄하세요. 가로 384점(48mm) 크기라 앱에서 폭에 맞추기만 하면 돼요.',
+  phone:'영수증 그림을 길게 누르거나 오른쪽 클릭하면 저장할 수 있어요. [공유하기]로 점수와 칭호를 친구에게 보내 보세요.',
   direct:'영수증을 출력하고 있어요. 프린터에서 받아 가세요.',
   wait:'영수증을 프린터로 보내는 중이에요…',
   sent:'영수증을 프린터로 보냈어요. 잠시 뒤 안내 데스크에서 받아 가세요.',
@@ -1977,12 +1981,7 @@ const RC_MSG={
   nodir:'이 창에서는 폴더를 연결할 수 없어요. 게임을 localhost 주소로 직접 열어 주세요.'
 };
 function rcMsg(k){$('rcMsg').textContent=RC_MSG[k]||k}
-function rcUI(){
-  const b=$('rcDir');
-  b.hidden=!RC.can||RC.direct;
-  b.textContent=RC.dir?'저장 폴더: '+RC.dir.name:'폴더 연결';
-  $('rcPrint').hidden=!!RC.dir||RC.direct;
-}
+function rcUI(){$('rcPrint').hidden=RC.direct}
 function rcDB(){return new Promise((ok,no)=>{const q=indexedDB.open('mkmk-rc',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
 async function rcGet(){try{const d=await rcDB();return await new Promise(ok=>{const q=d.transaction('k').objectStore('k').get('dir');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
 async function rcPut(h){try{const d=await rcDB();await new Promise(ok=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(h,'dir');t.oncomplete=ok;t.onerror=ok})}catch(e){}}
@@ -2000,13 +1999,7 @@ async function rcSave(canvas,no){
     return true;
   }catch(e){return false}
 }
-$('rcDir').addEventListener('click',async()=>{
-  try{
-    const h=await window.showDirectoryPicker({id:'mkmk-receipt',mode:'readwrite'});
-    RC.dir=h;await rcPut(h);rcUI();rcMsg('저장 폴더를 연결했어요. 이제 영수증이 이 폴더에 자동으로 저장돼요.');
-  }catch(e){if(e&&e.name!=='AbortError')rcMsg('nodir')}
-});
-rcGet().then(h=>{if(h&&h.kind==='directory')RC.dir=h;rcUI()});
+rcUI();
 /* ---------- ranking (this browser) ---------- */
 const NET=(()=>{const c=(window.EON&&window.EON.supabase)||{};return {on:!!(c.url&&c.anonKey),url:String(c.url||'').replace(/\/+$/,''),key:c.anonKey||''}})();
 const NETRES={};
