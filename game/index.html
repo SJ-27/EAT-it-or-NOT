@@ -498,8 +498,8 @@ html.fs .choices .btn span{gap:calc(var(--u) * .5)}
 <dialog id="rotDlg" aria-labelledby="rotTitle">
   <form method="dialog">
     <i class="ph" aria-hidden="true"></i>
-    <h2 id="rotTitle">가로로 크게 볼까요?</h2>
-    <p>튜토리얼은 화면이 넓을수록 잘 보여요.<br>휴대폰을 가로로 돌려 주세요.</p>
+    <h2 id="rotTitle">가로로 크게 볼까?</h2>
+    <p>튜토리얼은 화면이 넓을수록 잘 보여.<br>휴대폰을 가로로 돌려 보자.</p>
     <div class="row"><button class="btn wide" type="submit" value="stay" id="rotNo"><span>이대로 할래</span></button><button class="btn wide" type="submit" value="fs" id="rotFs"><span>가로로 크게 보기</span></button></div>
   </form>
 </dialog>
@@ -511,7 +511,7 @@ html.fs .choices .btn span{gap:calc(var(--u) * .5)}
   </form>
 </dialog>
 <dialog id="rcDlg" aria-labelledby="rcTitle">
-  <h2 id="rcTitle">영수증이 나왔어요</h2>
+  <h2 id="rcTitle">영수증이 나왔다!</h2>
   <p id="rcMsg"></p>
   <div class="rcwrap" id="rcView"></div>
   <form method="dialog" class="row"><button class="btn wide" type="button" id="rcPrint"><span>공유하기</span></button><button class="btn wide" type="submit" id="rcClose"><kbd>ESC</kbd><span>닫기</span></button></form>
@@ -1968,18 +1968,18 @@ async function shareRun(){
   const jb=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28>0};
   const text=t?`'먹을까 말까'에서 ${sc}점! 나는 「${t}」${jb(t)?'이래':'래'}. 너도 걸어 볼래?`:`'먹을까 말까'에서 ${sc}점! 너도 걸어 볼래?`;
   if(navigator.share){try{await navigator.share({title:'먹을까 말까',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(text+'\n'+url);rcMsg('링크를 복사했어요. 원하는 곳에 붙여 넣어 공유하세요.')}catch(e){rcMsg(text+' '+url)}
+  try{await navigator.clipboard.writeText(text+'\n'+url);rcMsg('링크를 복사했어. 원하는 곳에 붙여 넣어 공유하자.')}catch(e){rcMsg(text+' '+url)}
 }
 $('rcPrint').addEventListener('click',shareRun);
 const RC={dir:null,can:typeof window.showDirectoryPicker==='function',direct:/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!window.DEMO&&(()=>{try{return localStorage.getItem('eon-print')==='direct'}catch(e){return false}})()};
 const RC_MSG={
-  phone:'영수증 그림을 길게 누르거나 오른쪽 클릭하면 저장할 수 있어요. [공유하기]로 점수와 칭호를 친구에게 보내 보세요.',
-  direct:'영수증을 출력하고 있어요. 프린터에서 받아 가세요.',
-  wait:'영수증을 프린터로 보내는 중이에요…',
-  sent:'영수증을 프린터로 보냈어요. 잠시 뒤 안내 데스크에서 받아 가세요.',
-  fail:'영수증을 프린터로 보내지 못했어요. 안내 데스크에 알려 주세요.',
-  cloudfail:'영수증을 프린터로 보내지 못했어요. 영수증 그림을 길게 눌러 저장한 뒤 안내 데스크에 보여 주세요.',
-  nodir:'이 창에서는 폴더를 연결할 수 없어요. 게임을 localhost 주소로 직접 열어 주세요.'
+  phone:'영수증 이미지는 꾹 눌러서 저장하자. PC에서는 오른쪽 클릭으로 저장할 수 있어. [공유하기]로 점수와 칭호를 친구에게 보내 보자.',
+  direct:'영수증을 출력하는 중이야. 프린터에서 받아 가자.',
+  wait:'영수증을 프린터로 보내는 중…',
+  sent:'영수증을 프린터로 보냈어. 잠시 뒤 안내 데스크에서 받아 가자.',
+  fail:'영수증을 프린터로 보내지 못했어. 안내 데스크에 알려 줘.',
+  cloudfail:'영수증을 프린터로 보내지 못했어. 영수증 이미지를 꾹 눌러 저장한 뒤 안내 데스크에 보여 줘.',
+  nodir:'이 창에서는 폴더를 연결할 수 없어. 게임을 localhost 주소로 직접 열어 줘.'
 };
 function rcMsg(k){$('rcMsg').textContent=RC_MSG[k]||k}
 function rcUI(){$('rcPrint').hidden=RC.direct}
