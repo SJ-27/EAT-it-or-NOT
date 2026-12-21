@@ -54,7 +54,7 @@ canvas{image-rendering:pixelated;display:block}
 .hint{font-size:14px;line-height:1.6;background:var(--ground);padding:10px 12px}
 .hint .lab{display:block;margin-bottom:2px}
 .hint b{font-weight:400;border-bottom:2px solid var(--ink)}
-.btn.game{text-decoration:none;justify-content:space-between;border-style:dashed;box-shadow:none}
+.btn.game{text-decoration:none;justify-content:space-between}
 .wip{font-size:13px;background:var(--accent);color:#000;padding:2px 8px}
 .foot{max-width:560px;margin:18px auto 0;font-size:12px;color:var(--mute);text-align:center}
 @media (max-width:420px){.grid7{grid-template-columns:repeat(3,minmax(0,1fr))}.pair{grid-template-columns:1fr}.scr{padding:20px 16px 22px}}
@@ -241,8 +241,15 @@ function result(){
     try{navigator.clipboard.writeText(txt).then(done,()=>fallback(txt,done))}catch(e){fallback(txt,done)}};
   const again=el('<button class="btn main" type="button" id="again">다시 하기</button>');again.onclick=intro;
   row.appendChild(cp);row.appendChild(again);scr.appendChild(row);
-  scr.appendChild(el('<a class="btn game" href="../game/"><span>본게임 하러 가기</span><span class="wip">공사 중</span></a>'));
-  scr.appendChild(el('<p class="note">게임은 아직 만드는 중이에요. 게임에서는 실제로 고른 사과로 칭호가 정해지니, 열리면 테스트 결과와 비교해 보세요.</p>'));
+  const sh=el('<button class="btn" type="button" id="share">공유하기</button>');
+  sh.onclick=async()=>{const url=new URL('./',location.href).href.split('?')[0],txt=`[먹을까 말까 칭호 테스트] 나는 ${titleOf(top)}! 당신은?`;
+    if(navigator.share){try{await navigator.share({title:'먹을까 말까 칭호 테스트',text:txt,url})}catch(e){}return}
+    const done=()=>{sh.textContent='링크를 복사했어요'};try{navigator.clipboard.writeText(txt+'\n'+url).then(done,()=>fallback(txt+'\n'+url,done))}catch(e){fallback(txt+'\n'+url,done)}};
+  row.insertBefore(sh,again);
+  const gm=el('<a class="btn game go" href="../game/"><span>본게임 하러 가기</span><span aria-hidden="true">→</span></a>');
+  gm.onclick=ev=>{try{if(parent!==window&&parent.openV){ev.preventDefault();parent.openV('game/','게임 하러 가기')}}catch(e){}};
+  scr.appendChild(gm);
+  scr.appendChild(el('<p class="note">게임에서는 실제로 고른 사과로 칭호가 정해져요. 테스트 결과와 비교해 보세요.</p>'));
   again.focus({preventScroll:true});
 }
 function fallback(txt,done){const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}
