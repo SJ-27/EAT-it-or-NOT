@@ -1,4 +1,4 @@
-<!doctype html><html><head><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset=utf8><meta property="og:type" content="website"><meta property="og:title" content="먹을까 말까"><meta property="og:description" content="먹을까, 지나칠까, 구워 볼까"><meta property="og:url" content="https://sj-27.github.io/EAT-it-or-NOT/game/"><meta property="og:image" content="https://sj-27.github.io/EAT-it-or-NOT/game/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>먹을까 말까</title>
 <script src="../config.js"></script>
 <script>window.DEMO=/[?&]demo\b/.test(location.search);if(DEMO){Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){}}</script>
@@ -1965,7 +1965,8 @@ async function shareRun(){
   if(!S)return;
   const url=((window.EON&&window.EON.site)||'https://sj-27.github.io/EAT-it-or-NOT/').replace(/\/?$/,'/')+'game/';
   const sc=Math.floor(S.score).toLocaleString(),t=S.persona&&S.persona.title;
-  const text=t?`'먹을까 말까'에서 ${sc}점! 나는 「${t}」래. 너도 걸어 볼래?`:`'먹을까 말까'에서 ${sc}점! 너도 걸어 볼래?`;
+  const jb=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28>0};
+  const text=t?`'먹을까 말까'에서 ${sc}점! 나는 「${t}」${jb(t)?'이래':'래'}. 너도 걸어 볼래?`:`'먹을까 말까'에서 ${sc}점! 너도 걸어 볼래?`;
   if(navigator.share){try{await navigator.share({title:'먹을까 말까',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text+'\n'+url);rcMsg('링크를 복사했어요. 원하는 곳에 붙여 넣어 공유하세요.')}catch(e){rcMsg(text+' '+url)}
 }
