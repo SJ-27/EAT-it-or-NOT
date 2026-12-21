@@ -331,7 +331,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!qov.hidden)closeQR()});
 <div id="atov" hidden aria-live="polite"><div class="atside"><b>자동 재생 중</b><i>/</i><small id="att"></small></div><span class="atmin" id="atmin">–</span><div class="atwin"><div class="atbar"><span id="atbt"></span><i id="atbx">×</i></div><iframe id="atf" title="자동 재생" src="about:blank" allow="autoplay; fullscreen" tabindex="-1"></iframe></div><div class="atask" id="atask" hidden><p>계속 볼까?</p><div class="row"><button type="button" id="atyes">예</button><button type="button" id="atno">아니오</button></div></div></div>
 <script>
 (()=>{
-const IDLE=60000,REASK=20000,LOCAL=!!document.querySelector('script[src="config.js"]');
+const ATTRACT=false,IDLE=60000,REASK=20000,LOCAL=!!document.querySelector('script[src="config.js"]');
 const ov=document.getElementById('atov'),fr=document.getElementById('atf'),tt=document.getElementById('att'),win=ov.querySelector('.atwin'),ask=document.getElementById('atask');
 const keyTo=(w,k)=>{try{const t=w.document.body||w;t.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bubbles:true}));t.dispatchEvent(new w.KeyboardEvent('keyup',{key:k,bubbles:true}))}catch(e){}};
 const clickIn=(w,sel)=>{try{const el=w.document.querySelector(sel);if(el)el.click()}catch(e){}};
@@ -403,7 +403,7 @@ async function trans(ni){
 function endTrans(){if(!tr)return;tr=0;C&&C.hide();ov.classList.remove('atw','peek','tr','gone');setBox({});win.style.visibility='';win.style.transition='';document.querySelectorAll('.fkhover').forEach(x=>x.classList.remove('fkhover'))}
 const RESET=['mkmk-nick','mkmk-best','mkmk-codex','mkmk-ach','mkmk-acc','mkmk-accnew','mkmk-think'];
 function resetRecords(){if(!/github\.io$/.test(location.hostname))return;try{RESET.forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}}
-function start(){
+function start(){if(!ATTRACT)return;
   if(on)return;on=true;resetRecords();
   try{if(typeof closeV==='function')closeV(true);else{document.getElementById('vwov').hidden=true;document.getElementById('vwf').src='about:blank'}document.getElementById('qrov').hidden=true}catch(e){}
   ov.hidden=false;hideAsk();fit();load();timer=requestAnimationFrame(run);

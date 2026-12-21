@@ -1,6 +1,8 @@
 <!doctype html><html><head><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>html.ctr body{min-height:100vh;margin-top:0;margin-bottom:0;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}</style><script>document.documentElement.classList.add('ctr')</script>
 </head><body>
 <title>먹을까 말까 칭호 테스트</title>
+<meta property="og:title" content="먹을까 말까 칭호 테스트"><meta property="og:description" content="나는 어떤 사과 먹는 사람?"><meta property="og:image" content="https://sj-27.github.io/EAT-it-or-NOT/test/og/main.png"><meta name="twitter:card" content="summary_large_image">
+<script src="../config.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* layout: one 1-bit game window in the middle of the page; one screen at a time (intro → 12 questions → result) */
@@ -147,7 +149,7 @@ const Q=[
 const KEYS=Object.keys(P);
 /* the fastest and slowest picks count too, like the game's 번개 손 / 고민 많은 사람 */
 /* fast = quicker than it takes to read the screen (about 25 letters a second) plus a beat; slow = past the 15 s limit */
-const LIMIT=15, SLOW=15, TBONUS=.4;
+const LIMIT=15, SLOW=15, TBONUS=.2;
 const fastOf=q=>1.2+(q.q.length+(q.o?q.o.reduce((n,o)=>n+o[0].length,0):0))/25;
 const MAX={};KEYS.forEach(k=>MAX[k]=0);
 Q.forEach(q=>{if(q.fav)return;KEYS.forEach(k=>{MAX[k]+=Math.max(...q.o.map(o=>o[1][k]||0))})});
@@ -211,7 +213,7 @@ function pick(p,fav){
 
 function score(){
   const sc={};KEYS.forEach(k=>sc[k]=st.pts[k]/MAX[k]);
-  sc.balance*=.92;                               // like the game: balance is what you get when nothing stands out
+  sc.balance*=.92;sc.wait*=.93;                               // like the game: balance is what you get when nothing stands out
   sc.fan*=st.fav?.85:.4;                         // 애호가 needs a favourite shape and a strong habit
   return KEYS.map(k=>[k,sc[k]]).sort((a,b)=>b[1]-a[1]);
 }
@@ -222,6 +224,7 @@ function styleOf(k){return k==='fan'&&favName()?`유독 ${favName()} 사과만 �
 function result(){
   cancelAnimationFrame(timerRAF);$('#barR').textContent='결과';
   const ranks=score(),top=ranks[0][0],p=P[top];
+  logResult(top);
   scr.innerHTML='';
   scr.appendChild(el('<p class="lab">당신은...</p>'));
   const hero=el('<div class="hero"></div>');
@@ -242,7 +245,7 @@ function result(){
   const again=el('<button class="btn main" type="button" id="again">다시 하기</button>');again.onclick=intro;
   row.appendChild(cp);row.appendChild(again);scr.appendChild(row);
   const sh=el('<button class="btn" type="button" id="share">공유하기</button>');
-  sh.onclick=async()=>{const url=new URL('./',location.href).href.split('?')[0],txt=`[먹을까 말까 칭호 테스트] 나는 ${titleOf(top)}! 당신은?`;
+  sh.onclick=async()=>{const url=new URL('r/'+top+'.html',location.href.split(/[?#]/)[0]).href,txt=`[먹을까 말까 칭호 테스트] 나는 ${titleOf(top)}! 당신은?`;
     if(navigator.share){try{await navigator.share({title:'먹을까 말까 칭호 테스트',text:txt,url})}catch(e){}return}
     const done=()=>{sh.textContent='링크를 복사했어요'};try{navigator.clipboard.writeText(txt+'\n'+url).then(done,()=>fallback(txt+'\n'+url,done))}catch(e){fallback(txt+'\n'+url,done)}};
   row.insertBefore(sh,again);
@@ -252,6 +255,8 @@ function result(){
   scr.appendChild(el('<p class="note">게임에서는 실제로 고른 사과로 칭호가 정해져요. 테스트 결과와 비교해 보세요.</p>'));
   again.focus({preventScroll:true});
 }
+function logResult(k){if(/[?&]demo\b/.test(location.search))return;try{const c=(window.EON&&window.EON.supabase)||{},url=String(c.url||'').replace(/\/+$/,''),key=c.anonKey||'';if(!url||!key)return;const h={'Content-Type':'application/json',apikey:key};if(/^eyJ/.test(key))h.Authorization='Bearer '+key;
+  fetch(url+'/rest/v1/rpc/hit_links',{method:'POST',headers:h,body:JSON.stringify({p_items:[{k:'test-result/'+k,l:'테스트 결과 · '+P[k].t,s:/github\.io$/.test(location.hostname)?'web':'imac'}]}),keepalive:true}).catch(()=>{})}catch(e){}}
 function fallback(txt,done){const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}
 
 function itemDraw(x,item,k){
