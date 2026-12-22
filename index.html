@@ -1,9 +1,8 @@
-<!doctype html><html><head><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset=utf8><meta property="og:type" content="website"><meta property="og:title" content="먹을까 말까 모음"><meta property="og:description" content="먹을까, 말까. 계속 그것만 고민하는 이야기."><meta property="og:url" content="https://sj-27.github.io/EAT-it-or-NOT/"><meta property="og:image" content="https://sj-27.github.io/EAT-it-or-NOT/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>먹을까 말까 모음</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="lib/fonts/gfonts.css">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'DGM';src:url('fonts/DungGeunMo-Thin.woff') format('woff');font-weight:200;font-style:normal;font-display:swap}
@@ -68,7 +67,6 @@ main.band{padding-block:clamp(36px,5vw,64px)}
 .win{position:relative;background:var(--paper);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:26px 28px 72px;width:min(380px,100%);display:grid;justify-items:center;gap:14px;text-align:center}
 .win h3{margin:0;font-size:24px;font-weight:400;line-height:1.2}
 .win p{margin:0;font-size:15px;line-height:1.55}
-#qrcode{width:240px;height:240px;padding:0;display:grid;place-items:center}
 #intro{position:fixed;inset:0;z-index:95;cursor:none}
 #intro[hidden]{display:none}
 .ih{position:absolute;left:0;right:0;height:50%;background:#fff;overflow:hidden;transition:transform 1.15s cubic-bezier(.75,0,.2,1)}
@@ -82,7 +80,6 @@ main.band{padding-block:clamp(36px,5vw,64px)}
 .ititle h2{margin:0;font-family:'DGM',monospace;font-weight:400;font-size:clamp(56px,7vw,128px);line-height:1;letter-spacing:.02em}
 .ititle p{margin:.9em 0 0;font-family:'DGM',monospace;font-size:clamp(16px,1.6vw,28px);line-height:1.4}
 #intro.open .ih.bot{transform:translateY(100%)}
-#qrcode img,#qrcode canvas{display:block;width:240px;height:240px;image-rendering:pixelated}
 .win .go{display:inline-block;font-size:16px;color:#000;background:#CCF238;text-decoration:none;padding:9px 18px;box-shadow:3px 3px 0 var(--ink)}
 .win .go:hover{background:var(--ink);color:#CCF238}
 .x{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-size:22px;line-height:1;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
@@ -135,10 +132,8 @@ main.band>.inner{grid-column:2/-1;max-width:none;margin:0;padding-right:max(5vw,
   <div id="shelves"></div>
 </div></main>
 <div id="intro" hidden aria-hidden="true"><div class="ih top"><canvas></canvas></div><div class="ih bot"><canvas></canvas><div class="ititle"><h2>먹을까 말까</h2><p>먹을까, 말까. 계속 그것만 고민하는 이야기.</p></div></div></div>
-<div class="ov" id="qrov" hidden><div class="win" role="dialog" aria-modal="true" aria-labelledby="qrt"><h3 id="qrt"></h3><div id="qrcode"></div><p>휴대폰 카메라로 스캔하면<br>내 기기에서 바로 할 수 있어요.</p><a class="go" id="qrgo" href="#">이 PC에서 해 보기 ›</a><button class="x" id="qrx" type="button" aria-label="닫기">×</button></div></div>
 <div class="ov" id="vwov" hidden><div class="vwin" role="dialog" aria-modal="true" aria-labelledby="vwt"><iframe id="vwf" title="작품 보기" src="about:blank" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe><button class="vfx" id="vwfx" type="button" aria-label="닫기">×</button><div class="vbar"><span id="vwt"></span><button class="x vx" id="vwx" type="button" aria-label="닫기">×</button></div></div></div>
 <script src="config.js"></script>
-<script src="lib/qr.js"></script>
 <script src="lib/fakecursor.js"></script>
 
 
@@ -154,7 +149,7 @@ const SHELVES=[
   {id:'board',t:'thumbs/board.jpg',en:'BOARD GAME',c:'BOARD',name:'보드게임',look:'twin',col:'kwrl',note:["혼자 하던 고민을 여럿이 마주 앉아 나눈다면?", "보드게임은 한 테이블에 모인 사람들 사이에 눈치싸움과 정보 거래, 대화가 오가는 놀이입니다. 또한 토큰과 카드처럼 물성을 가진 구성물을 직접 만지는 촉각 경험이 가능합니다. 이 특징을 살려 마을 사람들이 함께 겨울을 대비하며 곳간을 채우는 세계를 만들고, 내 잇속과 공동의 이익 사이에서 저울질하는 재미를 담았습니다.", "패스할 땐 마음껏 거짓말을 해 보자."],items:[{l:'웹에서 해 보기',u:'board/',qr:1}]},
   {id:'rhythm',t:'thumbs/rhythm.jpg',en:'RHYTHM GAME',c:'RHYTHM',name:'리듬게임',look:'shine',col:'kwrl',note:["99초에 즐기는 〈먹을까 말까〉.", "리듬게임은 곡 하나가 흐르는 짧은 시간 동안 밀도 높은 체험이 가능하다는 특성을 가지고 있습니다. 이 특징을 살려 귀여운 그래픽으로 누구나 부담 없이 즐기게 하면서도, 원작 게임의 사과 종류와 효과를 그대로 옮겨 와 원작 팬과 새로운 팬이 함께 즐길 수 있게 했습니다.", "사과를 먹으며 뛰고 춤추는 귀여워진 캐릭터를 구경하자."],items:[{l:'리듬게임 하러 가기',v:'rhythm/'}]},
   {id:'album',t:'thumbs/album.jpg',en:'ALBUM',c:'ALBUM',name:'앨범',look:'wrinkle',col:'kwl',note:["일상과 함께하는 〈먹을까 말까〉.", "음악은 화면을 보지 않아도 곁에 틀어 두고 들을 수 있다는 특성을 가지고 있습니다. 이 특징을 살려 게임에 흐르는 곡들을 하나의 플레이리스트에 담아, 다른 일을 하는 중에도 〈먹을까 말까〉를 즐길 수 있게 했습니다.", "게임 속 장면을 떠올리며 들어 보자."],items:[{l:'음악 감상실',v:'album/'}]},
-  {id:'promo',t:'thumbs/test.jpg',en:'PROMO',c:'PROMO',name:'홍보',look:'worm',col:'kwrl',note:["게임 밖에서 만나는 〈먹을까 말까〉.", "홍보물은 작품을 아직 모르는 사람에게 작품의 흥미로운 부분을 선보여 관심을 이끌어 냅니다. 이 특징을 살려 작품을 몰라도 쉽게 해 볼 수 있는 성격 테스트와, 원작 게임의 장점을 보여 주며 게임으로 이끄는 게임 트레일러를 마련했습니다. 또한 원작을 즐긴 사람이라면 숨은 요소를 찾는 재미가 있는 생존자의 레시피처럼, 상품화가 이루어지기도 합니다.", "성격 테스트 결과를 친구와 공유하고 칭호를 비교해 보자."],items:[{l:'성격 테스트',u:'test/',qr:1},{l:'게임 트레일러',v:'pages/trailer.html?embed'}]}
+  {id:'promo',t:'thumbs/test.jpg',en:'PROMO',c:'PROMO',name:'홍보',look:'worm',col:'kwrl',note:["게임 밖에서 만나는 〈먹을까 말까〉.", "홍보물은 작품을 아직 모르는 사람에게 작품의 흥미로운 부분을 선보여 관심을 이끌어 냅니다. 이 특징을 살려 작품을 몰라도 쉽게 해 볼 수 있는 성격 테스트와, 원작 게임의 장점을 보여 주며 게임으로 이끄는 게임 트레일러를 마련했습니다.", "성격 테스트 결과를 친구와 공유하고 칭호를 비교해 보자."],items:[{l:'성격 테스트',u:'test/',qr:1},{l:'게임 트레일러',v:'pages/trailer.html?embed'}]}
 ];
 SHELVES.push({id:'gallery',wide:1,t:'thumbs/keyvisual.jpg',name:'갤러리',col:'kwrl',note:["한눈에 보는 〈먹을까 말까〉의 세계.", "그래픽 디자인은 색과 형태, 글자만으로 작품의 인상을 한눈에 전하는 특성을 가지고 있습니다. 이 특징을 살려 1비트 도트와 흑백처럼 지킬 것은 지키고 매체마다 바꿀 것은 과감하게 바꿔, 하나의 IP를 유지하면서도 여러 매체의 특성에 맞춰 즐길 수 있게 했습니다.", "같은 사과가 매체마다 어떤 색을 입었는지 찾아보자."],items:[{l:'키비주얼 갤러리',v:'pages/gallery.html'}]});
 const COL={g:['#D9D9D9','밝은 회색'],k:['#000','흑'],w:['#fff','백'],r:['#E23B2E','적'],l:['#CCF238','라임'],m:['linear-gradient(90deg,#E23B2E,#F59B23,#F5D923,#7CCB3A,#3A8EE2,#7A4FD6)','총천연색']};
@@ -249,7 +244,7 @@ function draw(){
 }
 let last=performance.now();
 let SPD=1;
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&vov.hidden&&qov.hidden&&(a=>!a||a.hidden||a.classList.contains('peek'))(document.getElementById('atov'))){const d=dt*SPD;clock+=d;step(d);draw();INT.tick()}requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&vov.hidden&&(a=>!a||a.hidden||a.classList.contains('peek'))(document.getElementById('atov'))){const d=dt*SPD;clock+=d;step(d);draw();INT.tick()}requestAnimationFrame(frame)}
 const ro=new ResizeObserver(()=>{size();draw()});ro.observe(fig);size();
 if(reduce){draw()}else{mark(0);requestAnimationFrame(frame)}
 const INT=(()=>{const el=document.getElementById('intro'),cs=[...el.querySelectorAll('canvas')],xs=cs.map(c=>c.getContext('2d')),tl=el.querySelector('.ititle');let on=false,split=false,tm=0,tt=0,fw=0;
@@ -263,9 +258,6 @@ addEventListener('keydown',()=>{if(on)open()},true);
 return{play,tick,get on(){return on}}})();
 window.EONIntro=INT;
 INT.play();
-const qov=document.getElementById('qrov'),qbox=document.getElementById('qrcode');
-function openQR(u,l){document.getElementById('qrt').textContent=l;const go=document.getElementById('qrgo');go.setAttribute('href',u);go.dataset.l=l;qbox.textContent='';try{if(!SITE)throw 0;EONQR(qbox,new URL(u,SITE).href,240)}catch(e){qbox.textContent='QR 주소가 아직 설정되지 않았어요.'}qov.hidden=false;go.focus({preventScroll:true})}
-function closeQR(){qov.hidden=true}
 const CLK=(()=>{const c=(window.EON&&window.EON.supabase)||{},url=String(c.url||'').replace(/\/+$/,''),key=c.anonKey||'',src=/github\.io$/.test(location.hostname)?'web':'imac';
 const ld=()=>{try{const q=JSON.parse(localStorage.getItem('eon-clicks')||'[]');return Array.isArray(q)?q:[]}catch(e){return []}},sv=q=>{try{localStorage.setItem('eon-clicks',JSON.stringify(q.slice(-500)))}catch(e){}};
 let busy=false;
@@ -277,7 +269,7 @@ return {hit}})();
 document.addEventListener('click',e=>{const a=e.target.closest('#shelves a');if(!a)return;const sh=a.closest('.shelf'),S=SHELVES.find(x=>x.id===(sh&&sh.id)),l=a.dataset.l||a.textContent.replace(/\s*›\s*$/,'').trim();CLK.hit(((S&&S.id)||'etc')+'/'+l,((S&&S.name)||'')+' · '+l)},true);
 document.addEventListener('click',e=>{const a=e.target.closest('a.qrl');if(!a)return;e.preventDefault();openV(a.getAttribute('href'),a.dataset.l)});
 const vov=document.getElementById('vwov'),vfr=document.getElementById('vwf');
-const VSIZE={'pages/novel.html':[498,9/16],'test/':[608,9/16],'pages/comic4.html':[980],'pages/comic-short.html':[1400,1.6],'pages/recipe.html':[1280,3/2],'pages/trailer.html?embed':[1600,16/9],'movie/':[1600,2.39],'rhythm/':[1280,4/3],'game/':[1180],'album/':[1280],'board/':[1280],'pages/soon-board.html':[1280],'pages/gallery.html':[1400]};
+const VSIZE={'pages/novel.html':[498,9/16],'test/':[608,9/16],'pages/comic4.html':[980],'pages/comic-short.html':[1400,1.6],'pages/trailer.html?embed':[1600,16/9],'movie/':[1600,2.39],'rhythm/':[1280,4/3],'game/':[1180],'album/':[1280],'board/':[1280],'pages/gallery.html':[1400]};
 let vcur=null;
 const FULL={'rhythm/':'rhythm/?fs','board/':'board/','album/':'album/?full'};
 function fitV(){if(!vcur)return;if(FULL[vcur]){const win=vov.querySelector('.vwin');win.style.width='';win.style.height='';return}const win=vov.querySelector('.vwin'),bar=win.querySelector('.vbar').offsetHeight+6,[mw,ar]=(vcur==='pages/comic-short.html'&&(innerWidth<760||innerWidth<innerHeight)?[760,.62]:VSIZE[vcur])||[1280],aw=innerWidth*.94,ah=innerHeight*.9;let w,h;if(ar){w=Math.min(mw,aw,(ah-bar)*ar);h=w/ar+bar}else{w=Math.min(mw,aw);h=Math.min(900,ah)}win.style.width=Math.round(w)+'px';win.style.height=Math.round(h)+'px'}
@@ -290,10 +282,6 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.vw');if(!a)ret
 document.getElementById('vwx').addEventListener('click',()=>closeV());
 vov.addEventListener('click',e=>{if(e.target===vov)closeV()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!vov.hidden)closeV()});
-document.getElementById('qrx').addEventListener('click',closeQR);
-qov.addEventListener('click',e=>{if(e.target===qov)closeQR()});
-document.getElementById('qrgo').addEventListener('click',e=>{e.preventDefault();const a=e.currentTarget;closeQR();openV(a.getAttribute('href'),a.dataset.l)});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!qov.hidden)closeQR()});
 }
 </script>
 
@@ -406,7 +394,7 @@ const KEEP_RECORDS=true;
 function resetRecords(){if(KEEP_RECORDS||!/github\.io$/.test(location.hostname))return;try{RESET.forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}}
 function start(){if(!ATTRACT)return;
   if(on)return;on=true;resetRecords();
-  try{if(typeof closeV==='function')closeV(true);else{document.getElementById('vwov').hidden=true;document.getElementById('vwf').src='about:blank'}document.getElementById('qrov').hidden=true}catch(e){}
+  try{if(typeof closeV==='function')closeV(true);else{document.getElementById('vwov').hidden=true;document.getElementById('vwf').src='about:blank'}}catch(e){}
   ov.hidden=false;hideAsk();fit();load();timer=requestAnimationFrame(run);
 }
 function stop(){

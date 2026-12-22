@@ -4,55 +4,53 @@
 
 **▶ 사이트 바로가기: [sj-27.github.io/EAT-it-or-NOT](https://sj-27.github.io/EAT-it-or-NOT/)**
 
-졸업전시 트랜스미디어 프로젝트 〈먹을까 말까〉의 모음 사이트예요. 게임 하나에서 출발해 소설·만화·영화·보드게임·리듬게임·앨범·홍보로 펼쳐진 작품들을 한곳에 모았어요.
+졸업전시 트랜스미디어 프로젝트 〈먹을까 말까〉의 모음 사이트예요. 게임 하나에서 출발해 소설·만화·영화·보드게임·리듬게임·앨범·홍보로 펼쳐진 작품들을 한곳에 모았어요. 전시는 끝났고, 지금은 누구나 웹에서 둘러볼 수 있는 상설판이에요.
+
+## 폴더
 
 | 폴더 | 내용 |
 |---|---|
 | `/` | 모음 사이트 |
 | `game/` | 게임 〈먹을까 말까〉 |
 | `rhythm/` | 리듬게임 |
+| `board/` | 보드게임 〈겨울 대비〉 웹판 (혼자 하기 · 온라인 방) |
 | `album/` | 음악 감상실 |
-| `board/` | 보드게임 웹판 (공사중) |
-| `test/` | 성격(칭호) 테스트 |
-| `pages/` | 웹소설, 4컷 만화, 게임 트레일러, 생존자의 레시피 |
-| `Novel-mobile/` | 웹소설 모바일 전용 읽기 페이지 (1~2화 공개, 화면 꺼짐 방지) |
+| `test/` | 성격(칭호) 테스트, 결과 공유 페이지(`test/r/`) |
+| `movie/` | 실사 영화 예고편 |
+| `pages/` | 웹소설, 스토리 단편 만화, 4컷 만화, 게임 트레일러, 키비주얼 갤러리 |
+| `Novel-mobile/` | 웹소설 휴대폰 전용 읽기 페이지 |
+| `admin272727/` | 링크 클릭 수 (비밀번호 필요) |
+| `lib/`, `fonts/`, `thumbs/` | 공용 스크립트, 도트 글꼴, 썸네일 |
+| `tools/` | Supabase 설정 SQL |
 
-예전 모음 사이트에서 쓰던 페이지(`info/`, `behind/`, `character/`, `goods/`, `keyvisual/`, `pv/`, `comic/`, `comic-short/`, `music/`, `novel/`, `trailer/`, `recipe/`)는 지우지 않고 그대로 두었어요.
+## 지금 공개 상태
 
-## GitHub Pages로 올리기
+- 웹소설은 1~2화까지 공개, 3~5화는 '준비 중'이에요.
+- 스토리 단편 만화는 5쪽까지 공개, 그 뒤는 '준비 중'이에요.
+- 전시 때 쓰던 자동 재생은 꺼 두었어요. 코드는 남아 있어서 `index.html`의 `ATTRACT`를 `true`로 바꾸면 다시 켜져요.
+- 게임 기록(닉네임·최고 점수·도감)은 브라우저에 남아요. 전시처럼 자동 재생 때 기록을 지우려면 `index.html`의 `KEEP_RECORDS`를 `false`로 바꿔요.
 
-1. 이 폴더 안의 파일을 전부 저장소 `EAT-it-or-NOT`에 올려요.
-2. 저장소 Settings → Pages → Branch를 `main` / `(root)`로 두고 저장해요.
-3. 몇 분 뒤 `https://sj-27.github.io/EAT-it-or-NOT/` 에서 열려요.
+## GitHub Pages
 
-GitHub Pages에서는 QR 주소가 자동으로 잡혀서 따로 설정할 게 없어요.
+저장소 Settings → Pages → Branch를 `main` / `(root)`로 두면 `https://sj-27.github.io/EAT-it-or-NOT/`에서 열려요. 파일을 올리고 1~2분 뒤 반영돼요.
 
-## 전시용 아이맥에서 돌리기 (오프라인)
+예전 주소 `sj-27.github.io/EAT-or-NOT/`는 저장소 이름을 바꾸면서 더 이상 열리지 않아요.
 
-처음 한 번만:
+## Supabase (랭킹·클릭 기록)
 
-1. 이 폴더를 아이맥의 원하는 곳(예: 문서)에 통째로 복사해요.
-2. `config.js`의 `site:`에는 GitHub Pages 주소(`https://sj-27.github.io/EAT-it-or-NOT/`)가 이미 들어 있어요. 관람객 휴대폰용 QR이 이 주소로 만들어져요.
-3. 인터넷이 될 때 `폰트 받기.command`를 더블클릭해요. 나눔고딕코딩 등 구글 폰트를 폴더 안에 저장해서, 인터넷이 끊겨도 글꼴이 바뀌지 않아요.
-4. `.command` 파일이 "확인되지 않은 개발자" 경고로 안 열리면, 우클릭 → 열기 → 열기를 한 번 눌러 주세요.
-5. python3가 없다는 안내가 뜨면 터미널에서 `xcode-select --install`을 한 번 실행해요.
+- 게임 랭킹, 테스트 결과 수, 링크 클릭 수, 보드게임 온라인 방이 Supabase를 써요.
+- `config.js`에는 Publishable(anon) 키만 넣어요. secret 키는 절대 넣지 않아요.
+- 처음 설정할 때 `tools/supabase-schema.sql`을 Supabase SQL Editor에서 한 번 실행해요.
+- `admin272727/` 비밀번호는 저장소에 없고 Supabase의 `click_admin` 표에 암호화해서 저장돼 있어요. 바꾸려면 SQL Editor에서 아래를 실행해요.
 
-매일:
+```sql
+insert into public.click_admin (id, pw_hash)
+values (1, encode(sha256(convert_to('새 비밀번호', 'UTF8')), 'hex'))
+on conflict (id) do update set pw_hash = excluded.pw_hash;
+```
 
-| 파일 | 하는 일 |
-|---|---|
-| `전시 시작.command` | 모음 사이트를 전체화면(키오스크)으로 열어요. 나갈 때는 ⌘Q |
-| `리듬게임 시작.command` | 리듬게임을 따로 창으로 열어요. 27인치 모니터로 옮긴 뒤 게임의 전체화면 버튼을 눌러요 |
-| `설정용 창 모드.command` | 일반 창으로 열어요. 영수증 저장 폴더 연결처럼 설정할 때 써요 |
-| `전시 끝.command` | 열린 창과 내부 서버를 모두 꺼요 |
+## 공유 썸네일
 
-인터넷 없이도 모든 페이지가 돌아가요. 인터넷은 관람객 휴대폰이 QR로 들어올 때, 그리고 나중에 붙일 온라인 랭킹을 올릴 때만 써요.
-
-## 알아 둘 점
-
-- 보드게임 웹판의 '온라인 방' 기능은 Claude 안에서만 동작해요. 이 폴더판에서는 혼자(컴퓨터와) 하기만 돼요.
-- 영수증 자동 저장(Syncthing)은 '영수증 자동 전달 설정' 문서를 따라요. 설정용 창 모드로 열어서 폴더를 연결한 뒤, 전시 시작으로 다시 열면 돼요.
-- 랭킹은 Supabase로 모든 기기(PC·휴대폰)의 기록을 합쳐요. `tools/supabase-schema.sql`을 Supabase SQL Editor에서 한 번 실행하고, `config.js`의 `anonKey`에 Publishable(anon) 키를 넣으면 켜져요. 키가 비어 있으면 이 기기 안의 랭킹만 보여요.
-- 인터넷이 끊긴 동안의 기록은 기기에 쌓아 두었다가 다시 연결되면 올라가요. 그동안 뽑은 영수증 번호는 `No.????`로 찍혀요.
+링크를 메신저에 보낼 때 뜨는 그림은 각 폴더의 `og.png`(1200×630)예요. 모음 사이트는 `og.png`, 게임 `game/og.png`, 리듬게임 `rhythm/og.png`, 보드게임 `board/og.png`, 앨범 `album/og.png`, 웹소설 `Novel-mobile/og.png`, 테스트 결과 `test/og/`.
 
 제작 · 토성(@SATURN97v_) · Claude(Anthropic)의 도움을 받아 만들었어요.

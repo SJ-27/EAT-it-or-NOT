@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>링크 클릭 수</title>
+<!doctype html><html lang="ko"><head><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>먹을까 말까 - 링크 클릭 수</title>
 <style>
 @font-face{font-family:'DGM';src:url('../fonts/DungGeunMo.woff') format('woff');font-display:swap}
 *{box-sizing:border-box}
@@ -60,11 +60,11 @@ function lock(m){PW='';try{sessionStorage.removeItem('eon-admin-pw')}catch(e){}$
 async function load(){
   if(!PW)return lock();
   const p=pending();
-  if(!URL_||!KEY){say('집계가 아직 꺼져 있어요. <b>config.js</b>의 anonKey에 Supabase publishable 키를 넣고, Supabase SQL Editor에서 <b>tools/supabase-clicks.sql</b>을 한 번 실행하면 그때부터 모든 방문자의 클릭이 모여요.'+(p?`<br>이 기기에서 보내지 못하고 쌓아 둔 클릭: ${p}회 (키를 넣으면 자동으로 올라가요)`:''));render([]);$('at').textContent='';return}
+  if(!URL_||!KEY){say('집계가 아직 꺼져 있어요. <b>config.js</b>의 anonKey에 Supabase publishable 키를 넣고, Supabase SQL Editor에서 <b>tools/supabase-schema.sql</b>을 한 번 실행하면 그때부터 모든 방문자의 클릭이 모여요.'+(p?`<br>이 기기에서 보내지 못하고 쌓아 둔 클릭: ${p}회 (키를 넣으면 자동으로 올라가요)`:''));render([]);$('at').textContent='';return}
   $('at').textContent='불러오는 중…';
   try{const h={'Content-Type':'application/json',apikey:KEY};if(/^eyJ/.test(KEY))h.Authorization='Bearer '+KEY;
     const r=await fetch(URL_+'/rest/v1/rpc/get_link_clicks',{method:'POST',headers:h,body:JSON.stringify({p_pw:PW})});
-    if(!r.ok){const t=await r.text();if(/28P01|bad password/.test(t))return lock('비밀번호가 맞지 않아요.');throw new Error(r.status===404?'집계 함수가 아직 바뀌지 않았어요. tools/supabase-clicks.sql을 다시 실행해 주세요.':'서버 응답 '+r.status)}
+    if(!r.ok){const t=await r.text();if(/28P01|bad password/.test(t))return lock('비밀번호가 맞지 않아요.');throw new Error(r.status===404?'집계 함수가 아직 바뀌지 않았어요. tools/supabase-schema.sql을 다시 실행해 주세요.':'서버 응답 '+r.status)}
     $('gate').hidden=true;$('main').hidden=false;try{sessionStorage.setItem('eon-admin-pw',PW)}catch(e){}
     render(await r.json());say(p?`이 기기에서 아직 올라가지 않은 클릭: ${p}회`:'');
     $('at').textContent=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' 기준';
