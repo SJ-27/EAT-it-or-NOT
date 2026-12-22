@@ -266,7 +266,7 @@ INT.play();
 const qov=document.getElementById('qrov'),qbox=document.getElementById('qrcode');
 function openQR(u,l){document.getElementById('qrt').textContent=l;const go=document.getElementById('qrgo');go.setAttribute('href',u);go.dataset.l=l;qbox.textContent='';try{if(!SITE)throw 0;EONQR(qbox,new URL(u,SITE).href,240)}catch(e){qbox.textContent='QR 주소가 아직 설정되지 않았어요.'}qov.hidden=false;go.focus({preventScroll:true})}
 function closeQR(){qov.hidden=true}
-const CLK=(()=>{const c=(window.EON&&window.EON.supabase)||{},url=String(c.url||'').replace(/\/+$/,''),key=c.anonKey||'',src=/github\.io$/.test(location.hostname)?'web':'imac';
+const CLK=(()=>{const c=(window.EON&&window.EON.supabase)||{},url=String(c.url||'').replace(/\/+$/,''),key=c.anonKey||'',src=/^(localhost|127\.0\.0\.1|)$/.test(location.hostname)?'imac':'web';
 const ld=()=>{try{const q=JSON.parse(localStorage.getItem('eon-clicks')||'[]');return Array.isArray(q)?q:[]}catch(e){return []}},sv=q=>{try{localStorage.setItem('eon-clicks',JSON.stringify(q.slice(-500)))}catch(e){}};
 let busy=false;
 function flush(){if(!url||!key||busy)return;const q=ld();if(!q.length)return;busy=true;const h={'Content-Type':'application/json',apikey:key};if(/^eyJ/.test(key))h.Authorization='Bearer '+key;
