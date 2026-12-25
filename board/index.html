@@ -854,7 +854,17 @@ async function winter(){
   cm.forEach(([i, t]) => log(t, false, i));
   S.final = {tot:total, ok:ok ? 1 : 0, win, cm};
   log(ok ? `☃ 겨울 식량 ❄ ${total}/${S.goal} — 통과! 우승: ${win.map(i => ps[i].name).join(', ')}` : `☃ 겨울 식량 ❄ ${total}/${S.goal} — 전원 패배`, true);
-  render(); pushPub();
+  render(); pushPub(); logBoard(total, ok, win);
+}
+function logBoard(total, ok, win){
+  if (DEMO || NET.mode === 'client' || S.logged) return; S.logged = true;
+  const c = (window.EON && window.EON.supabase) || {}; if (!c.url || !c.anonKey) return;
+  const ps = S.players, cnt = k => ps.filter(p => p.kind === k).length;
+  const id = crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => { const r = Math.random() * 16 | 0; return (ch === 'x' ? r : r & 3 | 8).toString(16); });
+  const p = {id, mode:NET.mode === 'host' ? 'online' : 'local', players:ps.length, humans:cnt('human'), bots:cnt('bot'), friends:cnt('remote'), goal:S.goal, total, passed:!!ok, winners:ok ? win.map(i => ps[i].name).join(', ') : '',
+    detail:ps.map((q, i) => ({name:q.name, face:q.face, kind:q.kind, seeds:q.seeds, wood:q.wood, food:q.food, growl:q.growl, cellar:q.cellar.length, low:!!q.low, win:win.includes(i)})),
+    src:matchMedia('(pointer:coarse)').matches ? 'mobile' : 'pc'};
+  try { fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/log_board', {method:'POST', keepalive:true, headers:{'Content-Type':'application/json', apikey:c.anonKey, Authorization:'Bearer ' + c.anonKey}, body:JSON.stringify({p})}).catch(() => {}); } catch (e) {}
 }
 
 function botAction(seat){

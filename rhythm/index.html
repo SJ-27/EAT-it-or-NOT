@@ -429,6 +429,7 @@ html.mob .startrow .btn{padding:8px 18px}
 <div id="rotMsg" hidden><div><svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="40" rx="5"/><path d="M40 54h10a6 6 0 0 0 6-6V38"/><path d="M52 42l4-4 4 4"/></svg><b id="rotT">가로로 돌려서 해 줘!</b><button class="btn big" type="button" id="rotBtn">가로 모드로 보기</button></div></div>
 <dialog id="addDlg" aria-labelledby="addDlgT"><h2 id="addDlgT">노래 추가하기</h2><ul><li>내가 좋아하는 음악을 불러와서 칠 수 있어!</li><li>추가한 노래는 이 브라우저에만 저장돼.</li></ul><p class="soon">이 기능은 정식 발매 시에 추가됩니다.</p><div class="row"><button class="btn" type="button" id="addOk">알겠어</button></div></dialog>
 
+<script src="../config.js"></script>
 <script src="../lib/fakecursor.js"></script>
 <script>
 {
@@ -1075,12 +1076,21 @@ function die(why){
   if(S.dead)return;S.dead=true;if(DEMO)setTimeout(()=>{try{parent.postMessage('eon-demo-end','*')}catch(e){}},6000);S.deathTc=S.cur||0;S.deathBt=Math.max(0,S.P.beatAt(S.cur||0));S.cause=why;S.deathT=0;S.form='dead';S.scene='death';sting('death');stopAudio(true);
   setTimeout(()=>finish(true),2300);
 }
+function logPlay(failed,sc,lv){
+  if(DEMO||!S)return;
+  const c=(window.EON&&window.EON.supabase)||{};if(!c.url||!c.anonKey)return;
+  let nick='';try{nick=localStorage.getItem('mkmk-nick')||''}catch(e){}
+  const id=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:r&3|8).toString(16)});
+  const p={id,nick,song:S.song.name,custom:!S.song.builtin,diff:save.diff,score:sc,cleared:!failed,cause:failed?String(S.cause||''):null,apple:S.cnt.apple,good:S.cnt.good,soso:S.cnt.soso,meh:S.cnt.meh,yuck:S.cnt.yuck,goodApples:S.goodA,badApples:S.badA,maxCombo:S.maxCombo,lv:typeof lv==='number'?lv:(lv&&lv.lv)||1,src:matchMedia('(pointer:coarse)').matches?'mobile':'pc'};
+  try{fetch(c.url.replace(/\/$/,'')+'/rest/v1/rpc/log_rhythm',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:c.anonKey,Authorization:'Bearer '+c.anonKey},body:JSON.stringify({p})}).catch(()=>{})}catch(e){}
+}
 function finish(failed){
   if(!S||S.ended)return;stopAudio(false);S.ended=true;mode='result';if(DEMO)setTimeout(()=>{try{parent.postMessage('eon-demo-end','*')}catch(e){}},5500);
   document.documentElement.classList.remove('playing');document.documentElement.classList.add('mresult');
   const sc=Math.floor(S.score),before=lvOf(save.exp);
   const key=S.song.id+'|'+save.diff,nb=sc>(save.best[key]||0);if(nb)save.best[key]=sc;save.bc=save.bc||{};if(S.maxCombo>(save.bc[key]||0))save.bc[key]=S.maxCombo;
   save.exp+=sc;persist();const after=lvOf(save.exp);
+  logPlay(failed,sc,after);
   $('rTitle').textContent=failed?S.cause+'…':'노래 끝!';
   $('rScore').textContent=sc.toLocaleString();
   $('rJ').innerHTML=J.map(j=>`<div><b>${S.cnt[j]}</b><span>${j}</span></div>`).join('');

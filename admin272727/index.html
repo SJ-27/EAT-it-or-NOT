@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>먹을까 말까 - 링크 클릭 수</title>
+<!doctype html><html lang="ko"><head><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>먹을까 말까 - 클릭 수와 플레이 기록</title>
 <style>
 @font-face{font-family:'DGM';src:url('../fonts/DungGeunMo.woff') format('woff');font-display:swap}
 *{box-sizing:border-box}
@@ -21,6 +21,10 @@ td.n,th.n{text-align:right;width:76px;font-variant-numeric:tabular-nums}
 td.bar{width:34%}
 td.bar i{display:block;height:12px;background:#000}
 tr.g td{background:#eee;font-size:14px}
+.scroll{max-height:460px;overflow:auto;border:3px solid #000}
+.scroll table{border:0}
+.scroll th{position:sticky;top:0}
+.scroll td{font-size:14px}
 .msg{border:2px dashed #000;padding:14px 16px;margin:20px 0;line-height:1.6}
 .msg[hidden]{display:none}
 .gate{position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;z-index:9}
@@ -30,13 +34,19 @@ tr.g td{background:#eee;font-size:14px}
 .gate input{font:inherit;font-size:18px;border:2px solid #000;padding:8px 10px;letter-spacing:.2em}
 .gate p{margin:0;font-size:13px;min-height:1.2em}
 </style></head><body><div class="gate" id="gate"><form id="gf"><h1>관리자 확인</h1><input id="pw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호" autofocus><button type="submit">들어가기</button><p id="gm"></p></form></div><div class="wrap" id="main" hidden>
-<header><h1>링크 클릭 수</h1><div class="meta"><span id="at">불러오는 중…</span><button type="button" id="re">새로고침</button></div></header>
+<header><h1>클릭 수와 플레이 기록</h1><div class="meta"><span id="at">불러오는 중…</span><button type="button" id="re">새로고침</button></div></header>
 <div class="msg" id="msg" hidden></div>
 <div class="sum" id="sum"></div>
 <h2>작품별</h2>
 <table><thead><tr><th>작품</th><th class="n">웹</th><th class="n">아이맥</th><th class="n">합계</th><th></th></tr></thead><tbody id="tw"></tbody></table>
 <h2>링크별</h2>
 <table><thead><tr><th>작품 · 링크</th><th class="n">웹</th><th class="n">아이맥</th><th class="n">합계</th><th></th></tr></thead><tbody id="tl"></tbody></table>
+<h2 id="hg">원작 게임 기록</h2>
+<div class="scroll"><table><thead><tr><th>시각</th><th>닉네임</th><th class="n">점수</th><th class="n">LV</th><th>기기</th></tr></thead><tbody id="tg"></tbody></table></div>
+<h2 id="hr">리듬게임 기록</h2>
+<div class="scroll"><table><thead><tr><th>시각</th><th>닉네임</th><th>곡 · 난이도</th><th class="n">점수</th><th>결과</th><th>판정 (apple/good/soso/meh/yuck)</th><th class="n">콤보</th><th>기기</th></tr></thead><tbody id="tr"></tbody></table></div>
+<h2 id="hb">보드게임 기록</h2>
+<div class="scroll"><table><thead><tr><th>시각</th><th>방식</th><th>인원</th><th>겨울</th><th>우승</th><th>점수 (씨앗+장작)</th><th>기기</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <script src="../config.js"></script>
 <script>
@@ -57,6 +67,20 @@ function render(data){
 }
 let PW='';try{PW=sessionStorage.getItem('eon-admin-pw')||''}catch(e){}
 function lock(m){PW='';try{sessionStorage.removeItem('eon-admin-pw')}catch(e){}$('main').hidden=true;$('gate').hidden=false;$('gm').textContent=m||'';$('pw').value='';$('pw').focus()}
+const DT=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})};
+const DV=v=>v==='mobile'?'모바일':v==='imac'?'아이맥':'PC';
+const DF={easy:'쉬움',normal:'보통',hard:'어려움'};
+const EMPTY=n=>`<tr><td colspan="${n}">아직 기록이 없어요.</td></tr>`;
+async function loadPlays(h){
+  try{const r=await fetch(URL_+'/rest/v1/rpc/get_play_logs',{method:'POST',headers:h,body:JSON.stringify({p_pw:PW})});if(!r.ok)throw 0;const d=await r.json();
+    $('hg').textContent=`원작 게임 기록 (전체 ${d.game_n}판 · 최근 200판)`;
+    $('hr').textContent=`리듬게임 기록 (전체 ${d.rhythm_n}판 · 최근 200판)`;
+    $('hb').textContent=`보드게임 기록 (전체 ${d.board_n}판 · 최근 200판)`;
+    $('tg').innerHTML=d.game.length?d.game.map(g=>`<tr><td>${DT(g.played_at)}</td><td>${esc(g.nick)}</td><td class="n">${Number(g.score).toLocaleString()}</td><td class="n">${g.lv}</td><td>${DV(g.src)}</td></tr>`).join(''):EMPTY(5);
+    $('tr').innerHTML=d.rhythm.length?d.rhythm.map(x=>`<tr><td>${DT(x.played_at)}</td><td>${esc(x.nick)}</td><td>${esc(x.song)}${x.custom?' (직접 넣은 곡)':''} · ${DF[x.diff]||esc(x.diff)}</td><td class="n">${Number(x.score).toLocaleString()}</td><td>${x.cleared?'완주':'실패'+(x.cause?' ('+esc(x.cause)+')':'')}</td><td>${x.apple}/${x.good}/${x.soso}/${x.meh}/${x.yuck}</td><td class="n">${x.max_combo}</td><td>${DV(x.src)}</td></tr>`).join(''):EMPTY(8);
+    $('tb').innerHTML=d.board.length?d.board.map(x=>`<tr><td>${DT(x.played_at)}</td><td>${x.mode==='online'?'온라인':'한 기기'}</td><td>${x.players}명 (사람 ${x.humans}${x.friends?' · 친구 '+x.friends:''} · 컴퓨터 ${x.bots})</td><td>${x.passed?'통과':'실패'} ${x.total}/${x.goal}</td><td>${esc(x.winners||'-')}</td><td>${(x.detail||[]).map(q=>esc(q.name)+' '+((q.seeds||0)+(q.wood||0))).join(', ')}</td><td>${DV(x.src)}</td></tr>`).join(''):EMPTY(7);
+  }catch(e){$('hg').textContent='원작 게임 기록 (불러오지 못했어요)'}
+}
 async function load(){
   if(!PW)return lock();
   const p=pending();
@@ -66,7 +90,7 @@ async function load(){
     const r=await fetch(URL_+'/rest/v1/rpc/get_link_clicks',{method:'POST',headers:h,body:JSON.stringify({p_pw:PW})});
     if(!r.ok){const t=await r.text();if(/28P01|bad password/.test(t))return lock('비밀번호가 맞지 않아요.');throw new Error(r.status===404?'집계 함수가 아직 바뀌지 않았어요. tools/supabase-schema.sql을 다시 실행해 주세요.':'서버 응답 '+r.status)}
     $('gate').hidden=true;$('main').hidden=false;try{sessionStorage.setItem('eon-admin-pw',PW)}catch(e){}
-    render(await r.json());say(p?`이 기기에서 아직 올라가지 않은 클릭: ${p}회`:'');
+    render(await r.json());say(p?`이 기기에서 아직 올라가지 않은 클릭: ${p}회`:'');loadPlays(h);
     $('at').textContent=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' 기준';
   }catch(e){say('불러오지 못했어요: '+esc(e.message||e));$('at').textContent=''}
 }
