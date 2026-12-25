@@ -286,13 +286,25 @@ html:not(.fs) .dname .dcount{display:none}
 .achi.got b::before{content:"★ "}
 /* nickname dialog */
 #nickDlg{border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:22px 22px 18px;background:var(--paper);color:var(--ink);font-family:var(--ko);width:min(340px,calc(100vw - 32px))}
-#nickDlg::backdrop,#quitDlg::backdrop,#rotDlg::backdrop,#tutAskDlg::backdrop{background:rgba(0,0,0,.55)}
-#quitDlg,#rotDlg,#tutAskDlg{border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:22px 22px 18px;background:var(--paper);color:var(--ink);font-family:var(--ko);width:min(440px,calc(100vw - 32px))}
-#quitDlg h2,#rotDlg h2,#tutAskDlg h2{margin:0 0 6px;font-size:1.25rem;font-weight:700}
+#nickDlg::backdrop,#quitDlg::backdrop,#rotDlg::backdrop,#tutAskDlg::backdrop,#rankDlg::backdrop{background:rgba(0,0,0,.55)}
+#quitDlg,#rotDlg,#tutAskDlg,#rankDlg{border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:22px 22px 18px;background:var(--paper);color:var(--ink);font-family:var(--ko);width:min(440px,calc(100vw - 32px))}
+#quitDlg h2,#rotDlg h2,#tutAskDlg h2,#rankDlg h2{margin:0 0 6px;font-size:1.25rem;font-weight:700}
 #quitDlg p,#rotDlg p,#tutAskDlg p{margin:0;font-size:.9rem;line-height:1.5}
 #rotDlg .ph{display:block;width:44px;height:26px;margin:0 auto 14px;border:3px solid var(--ink);border-radius:5px;animation:rotph 2.4s steps(1) infinite}
 @keyframes rotph{0%{transform:rotate(-90deg)}50%{transform:rotate(0)}}
-#quitDlg .row,#rotDlg .row,#tutAskDlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+#rankDlg{width:min(520px,92vw)}
+#rankDlg .tabs{display:flex;gap:8px;margin:0 0 12px}
+#rankDlg .tabs button{flex:1}
+#rankDlg .tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+#rankDlg ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:min(52vh,420px);overflow:auto;border:2px solid var(--ink)}
+#rankDlg li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto 3.6em;gap:10px;padding:5px 10px;align-items:baseline;font-size:15px}
+#rankDlg li>span:first-child,#rankDlg li .lvv{font-size:12px}
+#rankDlg li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rankDlg li b{font-family:var(--px);font-weight:400;font-variant-numeric:tabular-nums;text-align:right}
+#rankDlg li .lvv{text-align:right}
+#rankDlg li.me{background:var(--ink);color:var(--paper)}
+#rankDlg .rkmsg{margin:10px 0 0;font-size:13px;min-height:1.3em}
+#quitDlg .row,#rotDlg .row,#tutAskDlg .row,#rankDlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
 #nickDlg h2{margin:0 0 6px;font-size:1.25rem;font-weight:700}
 #nickDlg p{margin:0 0 14px;font-size:.9rem;line-height:1.5}
 #nickDlg input{font:inherit;font-size:1.05rem;width:100%;border:2px solid var(--ink);padding:8px 10px;background:var(--paper);color:var(--ink)}
@@ -494,6 +506,15 @@ html.fs .choices .btn span{gap:calc(var(--u) * .5)}
     <div class="row"><button class="btn wide" type="submit" id="nickOk"><kbd>ENTER</kbd><span>확인</span></button></div>
   </form>
 </dialog>
+<dialog id="rankDlg" aria-labelledby="rankTitle">
+  <form method="dialog">
+    <h2 id="rankTitle">랭킹</h2>
+    <div class="tabs" role="tablist"><button class="btn" type="button" role="tab" id="rkAll" aria-selected="true">전체 랭킹</button><button class="btn" type="button" role="tab" id="rkMine" aria-selected="false">내 기록</button></div>
+    <ol id="rkList"></ol>
+    <p class="rkmsg" id="rkMsg"></p>
+    <div class="row"><button class="btn wide" type="submit" value="close"><span>닫기</span></button></div>
+  </form>
+</dialog>
 <dialog id="tutAskDlg" aria-labelledby="tutAskTitle">
   <form method="dialog">
     <h2 id="tutAskTitle">튜토리얼을 해 볼까?</h2>
@@ -560,7 +581,7 @@ html.fs .choices .btn span{gap:calc(var(--u) * .5)}
 
   <section class="panel" aria-live="polite">
     <div id="pTitle">
-      <div class="overbtns"><button class="btn wide" id="tutBtn" type="button"><kbd>1</kbd><span>튜토리얼</span></button><button class="btn wide" id="startBtn" type="button"><kbd>ANY KEY</kbd><span>바로 시작</span></button></div>
+      <div class="overbtns"><button class="btn wide" id="tutBtn" type="button"><kbd>1</kbd><span>튜토리얼</span></button><button class="btn wide" id="startBtn" type="button"><kbd>ANY KEY</kbd><span>바로 시작</span></button><button class="btn wide" id="rankBtn" type="button"><kbd>R</kbd><span>랭킹</span></button></div>
     </div>
 
     <div id="pThink" hidden>
@@ -1605,6 +1626,28 @@ function startGame(){
 }
 $('tutAskDlg').addEventListener('close',()=>{const v=$('tutAskDlg').returnValue;if(v==='yes')startTut();else if(v==='no')askThink()});
 $('startBtn').addEventListener('click',startGame);
+let rkTab='all';
+function rkRow(rk,n,sc,lv,mine){return `<li class="${mine?'me':''}"><span>${rk}위</span><span class="nm">${esc(n)}</span><b>${Number(sc).toLocaleString()}</b><span class="lvv">LV ${lv}</span></li>`}
+function rkPaint(){
+  $('rkAll').setAttribute('aria-selected',rkTab==='all');$('rkMine').setAttribute('aria-selected',rkTab==='mine');
+  const mine=loadRank(),ids=new Set(mine.map(e=>e.id).filter(Boolean));
+  if(rkTab==='mine'){
+    $('rkList').innerHTML=mine.slice(0,30).map((e,i)=>rkRow(i+1,e.n,e.s,e.lv,false)).join('');
+    $('rkMsg').textContent=mine.length?`이 브라우저에서 한 ${mine.length}판 중 높은 점수 순이야.`:'아직 기록이 없어. 한 판 걸어 보자!';
+    return;
+  }
+  if(!NET.on){$('rkList').innerHTML='';$('rkMsg').textContent='지금은 전체 랭킹을 불러올 수 없어.';return}
+  $('rkList').innerHTML='';$('rkMsg').textContent='불러오는 중…';
+  flushQ().then(()=>rpc('get_ranking',{p_limit:50})).then(list=>{
+    if(rkTab!=='all'||!Array.isArray(list))return;
+    $('rkList').innerHTML=list.map((e,i)=>rkRow(i+1,e.nick,e.score,e.lv,ids.has(e.client_id))).join('');
+    $('rkMsg').textContent=list.length?(list.some(e=>ids.has(e.client_id))?'검게 칠한 줄이 내 기록이야. 상위 50위까지 보여 줘.':'상위 50위까지 보여 줘.'):'아직 기록이 없어.';
+  }).catch(()=>{if(rkTab==='all')$('rkMsg').textContent='전체 랭킹을 불러오지 못했어. 잠시 뒤 다시 열어 보자.'});
+}
+function openRank(){rkTab='all';rkPaint();const d=$('rankDlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+$('rkAll').addEventListener('click',()=>{rkTab='all';rkPaint()});
+$('rkMine').addEventListener('click',()=>{rkTab='mine';rkPaint()});
+$('rankBtn').addEventListener('click',openRank);
 const narrowPortrait=()=>!document.documentElement.classList.contains('fs')&&matchMedia('(orientation:portrait)').matches&&matchMedia('(pointer:coarse)').matches&&innerWidth<600;
 function startTut(){if(!narrowPortrait())return newGame(true);const d=$('rotDlg');d.returnValue='';if(d.showModal)d.showModal();else d.setAttribute('open','')}
 $('rotDlg').addEventListener('close',()=>{const v=$('rotDlg').returnValue;if(!v)return;if(v==='fs')setFs(true);newGame(true)});
@@ -2150,7 +2193,7 @@ $('quitDlg').addEventListener('close',()=>{
 $('homeBtn').addEventListener('click',homeClick);
 $('overHomeBtn').addEventListener('click',goHome);
 addEventListener('keydown',e=>{
-  if($('nickDlg').open||$('rcDlg').open||$('quitDlg').open)return;
+  if($('nickDlg').open||$('rcDlg').open||$('quitDlg').open||$('rankDlg').open||$('tutAskDlg').open||$('rotDlg').open)return;
   // "press any key": everything except 1 (tutorial), Esc, and bare modifier / navigation keys
   const anyKey=!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key!=='1'&&e.key!=='Escape'&&!['Shift','Control','Alt','Meta','Tab','CapsLock','Fn'].includes(e.key);
   const onBtn=document.activeElement&&document.activeElement.tagName==='BUTTON'&&(e.key==='Enter'||e.key===' ');
@@ -2164,7 +2207,8 @@ addEventListener('keydown',e=>{
   if(S&&S.tutEnd&&!$('bigCap').hidden&&anyKey&&!onBtn){e.preventDefault();askThink();return}
   // tutorial: on a line with [다음], any key moves it on (number keys still pick when the choice buttons are up)
   if(S&&S.tut&&!onBtn&&plainKey&&!(mode==='decide'&&/^[1-4]$/.test(e.key))&&!(S.gamble&&/^[12]$/.test(e.key))){if(tutPress()){e.preventDefault();return}}
-  if(mode==='title'&&e.key==='1'){e.preventDefault();newGame(true);return}
+  if(mode==='title'&&e.key==='1'){e.preventDefault();markTut();startTut();return}
+  if(mode==='title'&&(e.key==='r'||e.key==='R'||e.key==='ㄱ')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();openRank();return}
   if(mode==='title'&&anyKey){if(onBtn||$('tutAskDlg').open||$('rotDlg').open)return; e.preventDefault();startGame();return}
   if(S&&S.gamble&&S.gamble.picked==null&&(e.key==='1'||e.key==='2')){e.preventDefault();pickGamble(+e.key-1);return}
   if(mode==='decide'&&/^[1-4]$/.test(e.key)){
