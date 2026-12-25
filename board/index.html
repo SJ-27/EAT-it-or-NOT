@@ -417,9 +417,10 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 #rslides{position:fixed;inset:0;z-index:40;background:#E9E9E7;display:flex;flex-direction:column;align-items:center;padding:14px 14px 10px;gap:10px}
 #rslides[hidden]{display:none}
 #rslides .rsimg{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
-#rslides img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);-webkit-user-drag:none;user-select:none}
-#rslides.spread .rsimg{gap:18px}
-#rslides.spread img{max-width:calc(50% - 9px)}
+#rslides .book{position:relative;display:flex;background:#fff;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);flex:none}
+#rslides .book img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none;min-width:0}
+#rslides .book.two img{width:50%}
+#rslides .book.two::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:56px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.07) 40%,rgba(0,0,0,.22) 50%,rgba(0,0,0,.07) 60%,rgba(0,0,0,0))}
 #rslides img[hidden]{display:none}
 #rslides .rsbar{flex:none;display:flex;align-items:center;gap:10px}
 #rslides .rsbar span{min-width:64px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
@@ -432,7 +433,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 <script src="../config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <div class="wrap" id="app"></div>
-<div id="rslides" hidden><div class="rsimg"><img id="rsimg" alt=""><img id="rsimg2" alt="" hidden></div><div class="rsbar"><button class="btn" type="button" id="rsprev" aria-label="이전 쪽">&lt;</button><span id="rsnum"></span><button class="btn" type="button" id="rsnext" aria-label="다음 쪽">&gt;</button><button class="btn primary" type="button" id="rsgo">바로 해보기</button></div></div>
+<div id="rslides" hidden><div class="rsimg"><div class="book" id="rsbook"><img id="rsimg" alt=""><img id="rsimg2" alt="" hidden></div></div><div class="rsbar"><button class="btn" type="button" id="rsprev" aria-label="이전 쪽">&lt;</button><span id="rsnum"></span><button class="btn" type="button" id="rsnext" aria-label="다음 쪽">&gt;</button><button class="btn primary" type="button" id="rsgo">바로 해보기</button></div></div>
 <div class="overlay" id="ov" hidden><div class="modal" id="md" role="dialog" aria-modal="true" aria-labelledby="mdt"></div></div>
 <div class="overlay" id="rov" hidden style="z-index:60"><div class="modal" id="rmd" role="dialog" aria-modal="true" aria-label="규칙"></div></div>
 
@@ -987,12 +988,19 @@ RPAGES.forEach(u => { const m = new Image(); m.src = u; });
 const RS = {i:0, timer:null};
 const rsWide = () => innerWidth >= 900 && innerWidth / innerHeight > 1.1;
 const rsStep = () => rsWide() ? 2 : 1;
+function rsFit(two){
+  const b = $('#rsbook'), box = b.parentElement, ar = (two ? 2400 : 1200) / 1703;
+  const W = box.clientWidth - 12, H = box.clientHeight - 12; if (W <= 0 || H <= 0) return;
+  let w = W, h = w / ar; if (h > H) { h = H; w = h * ar; }
+  b.style.width = Math.floor(w) + 'px'; b.style.height = Math.floor(h) + 'px'; b.classList.toggle('two', two);
+}
 function rsShow(){
   const w = rsWide(), N = RPAGES.length; if (w) RS.i -= RS.i % 2;
   const two = w && RS.i + 1 < N;
   $('#rslides').classList.toggle('spread', w);
   $('#rsimg').src = RPAGES[RS.i]; $('#rsimg').alt = `규칙 ${RS.i + 1}쪽`;
   $('#rsimg2').hidden = !two; if (two) { $('#rsimg2').src = RPAGES[RS.i + 1]; $('#rsimg2').alt = `규칙 ${RS.i + 2}쪽`; }
+  rsFit(two);
   $('#rsnum').textContent = two ? `${RS.i + 1}–${RS.i + 2} / ${N}` : `${RS.i + 1} / ${N}`;
   $('#rsprev').disabled = RS.i === 0; $('#rsnext').disabled = RS.i + rsStep() >= N;
 }
@@ -1001,7 +1009,7 @@ addEventListener('resize', () => { if (!$('#rslides').hidden) rsShow(); });
 function rsClose(){ clearInterval(RS.timer); RS.timer = null; $('#rslides').hidden = true; }
 function renderRules(app, auto){
   if (!auto && !$('#rslides').hidden) return;
-  app.innerHTML = ''; RS.i = 0; rsShow(); const box = $('#rslides'); box.hidden = false; box.classList.toggle('auto', !!auto);
+  app.innerHTML = ''; RS.i = 0; rsShow(); const box = $('#rslides'); box.hidden = false; box.classList.toggle('auto', !!auto); rsShow();
   if (auto) { clearInterval(RS.timer); RS.timer = setInterval(() => { if (RS.i + rsStep() < RPAGES.length) rsGo(1); else { rsClose(); auto(); } }, 5000); }
 }
 $('#rsprev').onclick = () => rsGo(-1); $('#rsnext').onclick = () => rsGo(1);
