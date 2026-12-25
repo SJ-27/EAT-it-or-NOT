@@ -593,24 +593,32 @@ async function sbRoomApi(){
   const c = window.EON && window.EON.supabase; if (!c || !c.url || !c.anonKey || !window.supabase) return null;
   const sb = window.supabase.createClient(c.url, c.anonKey, {auth:{persistSession:false}, realtime:{params:{eventsPerSecond:20}, heartbeatIntervalMs:15000, timeout:20000}});
   const mk = name => {
-    const key = 'p' + Math.random().toString(36).slice(2, 10), ch = sb.channel(name, {config:{presence:{key}}}), cbs = [];
-    let mine = {}, list = [], prev = new Map(), t = null, tq = null, lastT = 0; const pend = [];
+    const key = 'p' + Math.random().toString(36).slice(2, 10), ch = sb.channel(name, {config:{presence:{key}, broadcast:{self:false, ack:false}}}), cbs = [], data = new Map();
+    let mine = {}, list = [], prev = new Map(), t = null, tq = null, lastT = 0, live = false; const pend = [];
+    const has = () => Object.keys(mine).length > 0;
     const rebuild = () => {
       const st = ch.presenceState(), nl = [];
-      for (const k in st) { const m = st[k][st[k].length - 1] || {}; nl.push({peer:k, sameTab:k === key, presence:m.p || {}}); }
+      for (const k in st) nl.push({peer:k, sameTab:k === key, presence:k === key ? mine : (data.get(k) || {})});
       if (!nl.find(p => p.sameTab)) nl.push({peer:key, sameTab:true, presence:mine});
       const left = [...prev.values()].filter(p => !nl.find(q => q.peer === p.peer));
       prev = new Map(nl.map(p => [p.peer, p])); list = nl;
       cbs.forEach(f => { try { f({peers:nl, left}); } catch (e) {} });
     };
+    const send = () => { if (!live) return Promise.resolve(); lastT = Date.now(); return ch.send({type:'broadcast', event:'p', payload:{k:key, p:mine}}).catch(() => {}); };
     ch.on('presence', {event:'sync'}, rebuild);
+    ch.on('presence', {event:'join'}, ({key:k}) => { if (k !== key && has()) setTimeout(send, 120 + Math.random() * 380); });
+    ch.on('broadcast', {event:'p'}, ({payload}) => { if (!payload || typeof payload.k !== 'string' || payload.k === key) return; data.set(payload.k, payload.p && typeof payload.p === 'object' ? payload.p : {}); rebuild(); });
+    setInterval(() => { if (live && has() && Date.now() - lastT > 12000) send(); }, 4000);
     const ready = new Promise((res, rej) => { t = setTimeout(() => rej(new Error('timeout')), 9000);
-      ch.subscribe(async st => { if (st === 'SUBSCRIBED') { clearTimeout(t); try { await ch.track({p:mine}); } catch (e) {} res(); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { clearTimeout(t); rej(new Error(st)); } }); });
+      ch.subscribe(async st => {
+        if (st === 'SUBSCRIBED') { clearTimeout(t); live = true; try { await ch.track({on:1}); } catch (e) {} if (has()) send(); res(); }
+        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') { live = false; if (st !== 'CLOSED') { clearTimeout(t); rej(new Error(st)); } }
+      }); });
     return {ready,
       peers:() => list.length ? list : [{peer:key, sameTab:true, presence:mine}],
-      presence:o => { mine = {...mine, ...o}; return ready.then(() => new Promise(res => { pend.push(res); if (tq) return; const go = () => { tq = null; const ps = pend.splice(0); lastT = Date.now(); ch.track({p:mine}).catch(() => {}).finally(() => ps.forEach(f => f())); }; const w = Math.max(0, 300 - (Date.now() - lastT)); tq = setTimeout(go, w); })); },
+      presence:o => { mine = {...mine, ...o}; return ready.then(() => new Promise(res => { pend.push(res); if (tq) return; const go = () => { tq = null; const ps = pend.splice(0); send().finally(() => ps.forEach(f => f())); }; tq = setTimeout(go, Math.max(0, 250 - (Date.now() - lastT))); })); },
       onPeers:f => { cbs.push(f); },
-      leave:async () => { try { await ch.untrack(); } catch (e) {} try { await sb.removeChannel(ch); } catch (e) {} }};
+      leave:async () => { live = false; try { await ch.untrack(); } catch (e) {} try { await sb.removeChannel(ch); } catch (e) {} }};
   };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { try { if (!sb.realtime.isConnected()) sb.realtime.connect(); } catch (e) {} } });
   addEventListener('online', () => { try { if (!sb.realtime.isConnected()) sb.realtime.connect(); } catch (e) {} });

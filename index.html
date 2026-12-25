@@ -273,7 +273,8 @@ const VSIZE={'pages/novel.html':[498,9/16],'test/':[608,9/16],'pages/comic4.html
 let vcur=null;
 const FULL={'rhythm/':'rhythm/?fs','board/':'board/','album/':'album/?full'};
 function fitV(){if(!vcur)return;if(FULL[vcur]){const win=vov.querySelector('.vwin');win.style.width='';win.style.height='';return}const win=vov.querySelector('.vwin'),bar=win.querySelector('.vbar').offsetHeight+6,[mw,ar]=(vcur==='pages/comic-short.html'&&(innerWidth<760||innerWidth<innerHeight)?[760,.62]:VSIZE[vcur])||[1280],aw=innerWidth*.94,ah=innerHeight*.9;let w,h;if(ar){w=Math.min(mw,aw,(ah-bar)*ar);h=w/ar+bar}else{w=Math.min(mw,aw);h=Math.min(900,ah)}win.style.width=Math.round(w)+'px';win.style.height=Math.round(h)+'px'}
-function openV(src,l){document.getElementById('vwt').textContent=l;vcur=src;vov.classList.toggle('full',!!FULL[src]);vov.classList.toggle('fullg',src==='game/');vfr.src=FULL[src]||src;vov.hidden=false;fitV();document.getElementById('vwx').focus({preventScroll:true})}
+function fresh(u){const i=u.indexOf('#'),h=i<0?'':u.slice(i),b=i<0?u:u.slice(0,i);return b+(b.includes('?')?'&':'?')+'v='+Date.now().toString(36)+h}
+function openV(src,l){document.getElementById('vwt').textContent=l;vcur=src;vov.classList.toggle('full',!!FULL[src]);vov.classList.toggle('fullg',src==='game/');vfr.src=fresh(FULL[src]||src);vov.hidden=false;fitV();document.getElementById('vwx').focus({preventScroll:true})}
 function closeV(force){try{if(force!==true&&vfr.contentWindow&&vfr.contentWindow.EON_HOLD&&!confirm('지금 창을 닫으면 온라인 방에서 나가게 돼요. 닫을까요?'))return}catch(e){}vov.hidden=true;vov.classList.remove('full','fullg');vfr.src='about:blank';vcur=null}
 addEventListener('resize',fitV);
 addEventListener('message',e=>{if(e.data==='eon-close'&&!vov.hidden)closeV()});
