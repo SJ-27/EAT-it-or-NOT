@@ -94,6 +94,22 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .setup ul{margin:0;padding-left:20px;font-size:14px}
 .seat{display:flex;align-items:center;gap:8px}
 .seat img{width:36px;height:36px;image-rendering:pixelated;border:2.5px solid var(--ink);border-radius:8px}
+.facebox{position:relative;flex:none}
+.facebtn{padding:0;border:0;background:none;cursor:pointer;border-radius:10px;display:block}
+.facebtn img{display:block;background:var(--card)}
+.facebtn:hover img,.facebtn[aria-expanded="true"] img{box-shadow:2px 2px 0 var(--ink)}
+.facepick{position:absolute;z-index:5;width:max-content;top:calc(100% + 6px);left:0;display:flex;gap:6px;padding:8px;background:var(--card);border:2.5px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink)}
+.facepick button{padding:0;border:0;background:none;border-radius:10px;cursor:pointer}
+.facepick button img{width:40px;height:40px;max-width:none}
+.facepick button.on img{background:var(--lime);box-shadow:2px 2px 0 var(--ink)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:3px solid var(--ink);border-radius:16px;background:var(--card);box-shadow:4px 4px 0 var(--ink);padding:18px;cursor:pointer;font-family:var(--f-body);color:var(--ink)}
+.mode b{font-family:var(--f-display);font-weight:400;font-size:24px}
+.mode span{font-size:14px;opacity:.75}
+.mode:hover:not([disabled]){background:var(--lime)}
+.mode:active:not([disabled]){transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.mode[disabled]{opacity:.35;cursor:not-allowed}
+@media (max-width:560px){.modes{grid-template-columns:1fr}}
 .seat input{font-family:var(--f-body);font-size:15px;border:2.5px solid var(--ink);border-radius:8px;padding:5px 10px;width:160px;max-width:100%}
 .count{display:flex;gap:6px}
 .count button{width:44px;height:44px;border:2.5px solid var(--ink);border-radius:10px;background:var(--card);font-family:var(--f-num);font-size:20px}
@@ -373,6 +389,15 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
   .seat.s2 .bub::after,.seat.s4 .bub::after{left:-9px;bottom:auto;top:50%;margin-top:-6px;transform:rotate(135deg)}
   .seat.s1 .bub::after{left:auto;right:40px}
   .seat.s3 .bub::after{bottom:auto;top:-9px;left:40px;transform:rotate(225deg)}
+  .main.n5{grid-template-columns:repeat(3,max-content);grid-template-rows:auto 500px auto;gap:22px 40px}
+  .main.n5 .stage{grid-column:1/-1;justify-self:center}
+  .main.n5 .seat{flex-direction:column;align-items:center}
+  .main.n5 .seat.f0{grid-row:1;grid-column:2;flex-direction:column-reverse;align-self:end}
+  .main.n5 .seat.f1{grid-row:1;grid-column:1;flex-direction:column-reverse;align-self:end}
+  .main.n5 .seat.f2{grid-row:1;grid-column:3;flex-direction:column-reverse;align-self:end}
+  .main.n5 .seat.f3{grid-row:3;grid-column:1;align-self:start}
+  .main.n5 .seat.f4{grid-row:3;grid-column:3;align-self:start}
+  .main.n5 .seat.f0 .bub::after,.main.n5 .seat.f1 .bub::after,.main.n5 .seat.f2 .bub::after{bottom:auto;top:-9px;left:40px;transform:rotate(225deg)}
   .pl{padding:12px 14px}
   .pl .hd img{width:42px;height:42px}
   .pl .hd b{font-size:23px}
@@ -699,7 +724,7 @@ function setupGame(seats){
   const apples = shuffle(deckLooks(n).flatMap(l => DECK[l].map(([eff, snow]) => ({look:l, eff, snow}))));
   const size = apples.length;
   apples.splice(Math.floor(apples.length * (0.4 + Math.random() * 0.2)), 0, {snowCard:true});
-  S = { players: seats.map((s, k) => ({name:s.name, face:FACEKEYS[k], kind:s.kind, peer:s.peer || null, seeds:0, growl:0, wood:WOOD0, cellar:[]})),
+  S = { players: seats.map((s, k) => ({name:s.name, face:s.face || FACEKEYS[k], kind:s.kind, peer:s.peer || null, seeds:0, growl:0, wood:WOOD0, cellar:[]})),
         deck: apples, cur: rnd(n), rot: 0, snowed: false, log: [], phase: 'turn', goal: GOALS[n], tid: 0, reveal: null, q: null, final: null };
   log(`게임 시작! ${n}인 · 사과 ${size}장 · 겨울 목표 ❄ ${S.goal}`, true);
 }
@@ -888,7 +913,8 @@ function localAct(a){
   waiters.act = null; w.res(sanitizeAct(a, w.seat));
 }
 
-let setup = { n:4, seats:[{kind:'human', name:'리본'}, {kind:'bot'}, {kind:'bot'}, {kind:'bot'}, {kind:'bot'}], online:false };
+let setup = { n:4, seats:[{kind:'human', name:'리본'}, {kind:'bot'}, {kind:'bot'}, {kind:'bot'}, {kind:'bot'}], online:false, step:'choose', face:[0, 1, 2, 3, 4], pick:-1 };
+const fi = i => setup.face[i];
 const joinCode = (location.hash.match(/^#r-([a-z0-9]{6})$/) || [])[1] || '';
 
 let showRules = !joinCode && !lastRoom();
@@ -965,7 +991,7 @@ addEventListener('keydown', e => { if ($('#rslides').hidden || RS.timer) return;
 
 
 async function startLocal(){
-  const seats = setup.seats.slice(0, setup.n).map((s, i) => ({kind:s.kind === 'bot' ? 'bot' : 'human', name:s.kind === 'bot' ? BOTNAME[i] : (s.name || FACENAME[i])}));
+  const seats = setup.seats.slice(0, setup.n).map((s, i) => ({kind:s.kind === 'bot' ? 'bot' : 'human', face:FACEKEYS[fi(i)], name:s.kind === 'bot' ? BOTNAME[fi(i)] : (s.name || FACENAME[fi(i)])}));
   NET.mode = 'local'; setupGame(seats); runGame();
 }
 async function createRoom(){
@@ -976,7 +1002,7 @@ async function createRoom(){
   const code = newCode();
   try { await openRoom(code); } catch (e) { NET.err = '방을 만들 수 없어요. 잠시 후 다시 해 보세요.'; render(); return; }
   NET.mode = 'host';
-  const seats = setup.seats.slice(0, setup.n).map((s, i) => i === 0 ? {kind:'human', name:s.name || FACENAME[0]} : s.kind === 'bot' ? {kind:'bot', name:BOTNAME[i]} : {kind:'remote', name:'빈 자리'});
+  const seats = setup.seats.slice(0, setup.n).map((s, i) => i === 0 ? {kind:'human', face:FACEKEYS[fi(0)], name:s.name || FACENAME[fi(0)]} : s.kind === 'bot' ? {kind:'bot', face:FACEKEYS[fi(i)], name:BOTNAME[fi(i)]} : {kind:'remote', face:FACEKEYS[fi(i)], name:'빈 자리'});
   setupGame(seats); S.phase = 'lobby'; S.log = []; log('방을 열었어요. 링크를 친구에게 보내 주세요.', true);
   await NET.room.presence({role:'host', st:pub()});
   assignSeats(); render(); pushPub();
@@ -988,7 +1014,7 @@ function assignSeats(){
   guests.forEach(g => { if (S.players.find(p => p.peer === g.peer)) return; const seat = S.players.find(p => p.kind === 'remote' && !p.peer); if (seat) { seat.peer = g.peer; seat.tok = g.presence.tok || null; seat.name = String(g.presence.nick || '친구').slice(0, 10); } });
 }
 function hostStart(){
-  S.players.forEach((p, i) => { if (p.kind === 'remote' && !p.peer) { p.kind = 'bot'; p.name = BOTNAME[i]; } });
+  S.players.forEach((p, i) => { if (p.kind === 'remote' && !p.peer) { p.kind = 'bot'; p.name = BOTNAME[Math.max(0, FACEKEYS.indexOf(p.face))]; } });
   S.phase = 'turn'; S.log = []; log(`게임 시작! ${S.players.length}인 · 사과 ${S.deck.filter(c => !c.snowCard).length}장 · 겨울 목표 ❄ ${S.goal}`, true);
   runGame();
 }
@@ -1063,7 +1089,7 @@ function render(){
   const POS = {2:[0,2], 3:[0,1,2], 4:[0,1,2,3], 5:[0,1,2,3,4]}[V.pl.length] || V.pl.map((_, i) => i);
   const growl = g => { let h = ''; for (let k = 0; k < LIMIT; k++) h += `<span class="gs">${k < g ? `<span class="gw"><img src="${IMG.core}" alt=""></span>` : ''}</span>`; return h; };
   const pls = V.pl.map((q, i) => { const sy = q.sy, pop = sy && BUBSEEN[i] !== sy[2]; if (sy) BUBSEEN[i] = sy[2];
-    return `<div class="seat s${POS[i]} ${i === V.cur && V.ph === 'turn' ? 'cur' : ''}">
+    return `<div class="seat ${V.pl.length === 5 ? 'f' + i : 's' + POS[i]} ${i === V.cur && V.ph === 'turn' ? 'cur' : ''}">
     <div class="row"><div class="bub ${sy ? sy[1] : 'empty'} ${pop ? 'blink' : ''}" aria-live="polite">${sy ? esc(sy[0]) : '⋯'}</div>${rv && rv.by === i ? miniHTML(rv) : ''}</div>
     <div class="unit"><article class="pl ${i === V.cur && V.ph === 'turn' ? 'cur' : ''}">
     <div class="hd"><img src="${IMG['f_' + q.f]}" alt=""><b>${esc(q.n)}</b>${kindTag(q.k, q.f)}${i === mySeat ? '<span class="tag me">나</span>' : ''}</div>
@@ -1073,7 +1099,7 @@ function render(){
   app.innerHTML = `<header class="top"><div class="brand">먹을까 말까 · 겨울 대비</div><button class="btn" id="rulesbtn">규칙 보기</button>
     <div class="chips">${NET.mode !== 'local' ? `<span class="chip">방 <b>${esc(NET.code)}</b></span>` : ''}${V.gone ? '<span class="chip snow">방장 연결 끊김</span>' : ''}</div></header>
     ${nw ? `<div class="news ${nwPop ? 'pop' : ''}" role="status">${esc(nw[0])}</div>` : ''}
-    <div class="main"><div class="players">${pls}</div>${stage}</div>`;
+    <div class="main ${V.pl.length === 5 ? 'n5' : ''}"><div class="players">${pls}</div>${stage}</div>`;
   rvOverlay(rv, V.tid);
   const act = a => NET.mode === 'client' ? clientAct(a) : localAct(a);
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => act({a:'eat', m:+b.dataset.m}));
@@ -1087,32 +1113,51 @@ function render(){
 }
 
 function seatRow(i){
-  const s = setup.seats[i];
+  const s = setup.seats[i], f = fi(i);
   const kinds = setup.online ? (i === 0 ? [['human','나']] : [['remote','친구 초대'], ['bot','컴퓨터']]) : [['human','사람'], ['bot','컴퓨터']];
-  return `<div class="seat"><img src="${IMG['f_' + FACEKEYS[i]]}" alt="">
+  return `<div class="seat"><div class="facebox"><button type="button" class="facebtn" data-face="${i}" aria-label="${i + 1}번 자리 캐릭터 바꾸기" aria-expanded="${setup.pick === i}"><img src="${IMG['f_' + FACEKEYS[f]]}" alt="${FACENAME[f]}"></button>${setup.pick === i ? `<div class="facepick" role="listbox" aria-label="캐릭터 고르기">${FACEKEYS.map((k, j) => `<button type="button" role="option" data-pickf="${j}" aria-selected="${j === f}" class="${j === f ? 'on' : ''}" title="${FACENAME[j]}"><img src="${IMG['f_' + k]}" alt="${FACENAME[j]}"></button>`).join('')}</div>` : ''}</div>
     <div class="seg" role="group" aria-label="${i + 1}번 자리">${kinds.map(([k, l]) => `<button type="button" data-seat="${i}" data-kind="${k}" class="${(setup.online && i > 0 ? (s.kind === 'bot' ? 'bot' : 'remote') : s.kind) === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    ${(s.kind === 'human' && (!setup.online || i === 0)) ? `<input id="nm${i}" value="${esc(s.name || FACENAME[i])}" maxlength="10" aria-label="${i + 1}번 이름">` : `<span class="note">${setup.online && s.kind !== 'bot' ? '링크로 들어온 친구가 앉아요' : BOTNAME[i]}</span>`}</div>`;
+    ${(s.kind === 'human' && (!setup.online || i === 0)) ? `<input id="nm${i}" value="${esc(s.name || FACENAME[f])}" maxlength="10" aria-label="${i + 1}번 이름">` : `<span class="note">${setup.online && s.kind !== 'bot' ? '링크로 들어온 친구가 앉아요' : BOTNAME[f]}</span>`}</div>`;
 }
 function renderSetup(app){
   const canRoom = !!roomApi;
   if (joinCode && canRoom && NET.err !== ' ') return renderJoin(app);
-  app.innerHTML = `<section class="setup">
-    <h1>먹을까 말까?</h1>
-    <div class="seg big" role="group" aria-label="플레이 방식"><button type="button" data-online="0" class="${!setup.online ? 'on' : ''}">이 기기에서</button><button type="button" data-online="1" class="${setup.online ? 'on' : ''}" ${canRoom ? '' : 'disabled'}>온라인 방 만들기</button></div>
-    <div><div class="note">인원</div><div class="count">${[2,3,4,5].map(n => `<button type="button" data-n="${n}" class="${n === setup.n ? 'on' : ''}" aria-pressed="${n === setup.n}">${n}</button>`).join('')}</div></div>
-    <div class="seatgrid" style="--cols:${setup.n === 5 ? 3 : 2}">${Array.from({length:setup.n}, (_, i) => seatRow(i)).join('')}</div>
-    ${NET.err ? `<p class="note" style="color:var(--red)">${esc(NET.err)}</p>` : ''}
-    <div class="sub" style="align-items:center">${setup.online ? `<input class="codein pw" id="pwin" maxlength="4" inputmode="numeric" placeholder="비번 4자리" value="${esc(setup.pw || '')}" aria-label="방 비밀번호">` : ''}<button class="btn primary" id="go" style="font-size:18px;padding:10px 22px">${setup.online ? '방 만들기' : '게임 시작'}</button><button class="btn" id="backrules">설명서 다시 보기</button></div>
+  if (setup.step === 'choose') {
+    app.innerHTML = `<section class="setup">
+    <h1>어떻게 해볼까?</h1>
+    <div class="modes"><button type="button" class="mode" data-mode="0"><b>이 기기에서</b><span>한 화면에서 같이 하거나 컴퓨터와 해요</span></button><button type="button" class="mode" data-mode="1" ${canRoom ? '' : 'disabled'}><b>온라인 방 만들기</b><span>친구에게 링크와 비번을 보내 각자 기기로 해요</span></button></div>
+    <div class="sub"><button class="btn" id="backrules">설명서 다시 보기</button></div>
     ${canRoom ? `<div class="rooms"><div class="rhead"><b>열린 방</b><input class="codein" id="rsearch" placeholder="방장 이름 검색" value="${esc(LOBBY.q)}" aria-label="방 검색"></div><div id="roomlist">${roomListHTML()}</div></div>` : ''}
   </section>`;
-  const saveNames = () => setup.seats.forEach((s, i) => { const el = document.getElementById('nm' + i); if (el) s.name = el.value; });
-  app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { saveNames(); setup.n = +b.dataset.n; render(); });
-  app.querySelectorAll('[data-online]').forEach(b => b.onclick = () => { saveNames(); setup.online = b.dataset.online === '1'; setup.seats[0].kind = 'human'; setup.seats.forEach((s, i) => { if (i && setup.online && s.kind === 'human') s.kind = 'remote'; if (i && !setup.online && s.kind === 'remote') s.kind = 'human'; }); render(); });
-  app.querySelectorAll('[data-seat]').forEach(b => b.onclick = () => { saveNames(); setup.seats[+b.dataset.seat].kind = b.dataset.kind; render(); });
+    app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setup.online = b.dataset.mode === '1'; setup.seats[0].kind = 'human'; setup.seats.forEach((q, i) => { if (i && setup.online && q.kind === 'human') q.kind = 'remote'; if (i && !setup.online && q.kind === 'remote') q.kind = 'human'; }); setup.step = 'seats'; setup.pick = -1; NET.err = ''; render(); window.scrollTo(0, 0); });
+    $('#backrules').onclick = () => { showRules = true; render(); window.scrollTo(0, 0); };
+    $('#rsearch') && ($('#rsearch').oninput = e => { LOBBY.q = e.target.value; const box = document.getElementById('roomlist'); box.innerHTML = roomListHTML(); bindRoomList(); });
+    bindRoomList();
+    return;
+  }
+  app.innerHTML = `<section class="setup">
+    <h1>${setup.online ? '온라인 방 만들기' : '이 기기에서'}</h1>
+    <div><div class="note">인원</div><div class="count">${[2,3,4,5].map(n => `<button type="button" data-n="${n}" class="${n === setup.n ? 'on' : ''}" aria-pressed="${n === setup.n}">${n}</button>`).join('')}</div></div>
+    <div class="note">${setup.online ? '자리마다 친구를 초대할지, 컴퓨터를 앉힐지 골라요.' : '자리마다 사람인지 컴퓨터인지 골라요.'} 캐릭터를 누르면 바꿀 수 있어요.</div>
+    <div class="seatgrid" style="--cols:${setup.n === 5 ? 3 : 2}">${Array.from({length:setup.n}, (_, i) => seatRow(i)).join('')}</div>
+    ${NET.err ? `<p class="note" style="color:var(--red)">${esc(NET.err)}</p>` : ''}
+    <div class="sub" style="align-items:center">${setup.online ? `<input class="codein pw" id="pwin" maxlength="4" inputmode="numeric" placeholder="비번 4자리" value="${esc(setup.pw || '')}" aria-label="방 비밀번호">` : ''}<button class="btn primary" id="go" style="font-size:18px;padding:10px 22px">${setup.online ? '방 만들기' : '게임 시작'}</button><button class="btn" id="back">‹ 뒤로</button></div>
+  </section>`;
+  const saveNames = () => setup.seats.forEach((q, i) => { const el = document.getElementById('nm' + i); if (el) q.name = el.value; });
+  app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { saveNames(); setup.n = +b.dataset.n; setup.pick = -1; render(); });
+  app.querySelectorAll('[data-seat]').forEach(b => b.onclick = () => { saveNames(); setup.seats[+b.dataset.seat].kind = b.dataset.kind; setup.pick = -1; render(); });
+  app.querySelectorAll('[data-face]').forEach(b => b.onclick = e => { e.stopPropagation(); saveNames(); const i = +b.dataset.face; setup.pick = setup.pick === i ? -1 : i; render(); const o = app.querySelector('.facepick [aria-selected="true"]'); o && o.focus(); });
+  app.querySelectorAll('[data-pickf]').forEach(b => b.onclick = e => {
+    e.stopPropagation(); saveNames();
+    const i = setup.pick, j = +b.dataset.pickf, old = setup.face[i], k = setup.face.indexOf(j);
+    const rename = q => { if (q && (!q.name || FACENAME.includes(q.name))) q.name = ''; };
+    if (k >= 0 && k !== i) { setup.face[k] = old; rename(setup.seats[k]); }
+    setup.face[i] = j; rename(setup.seats[i]); setup.pick = -1; render();
+  });
+  app.querySelector('.setup').onclick = () => { if (setup.pick >= 0) { setup.pick = -1; saveNames(); render(); } };
+  app.querySelector('.setup').onkeydown = e => { if (e.key === 'Escape' && setup.pick >= 0) { setup.pick = -1; saveNames(); render(); } };
   $('#go').onclick = () => { saveNames(); NET.err = ''; setup.pw = $('#pwin')?.value || ''; setup.online ? createRoom() : startLocal(); };
-  $('#backrules') && ($('#backrules').onclick = () => { showRules = true; render(); window.scrollTo(0, 0); });
-  $('#rsearch') && ($('#rsearch').oninput = e => { LOBBY.q = e.target.value; const box = document.getElementById('roomlist'); box.innerHTML = roomListHTML(); bindRoomList(); });
-  bindRoomList();
+  $('#back').onclick = () => { saveNames(); setup.step = 'choose'; setup.pick = -1; NET.err = ''; render(); window.scrollTo(0, 0); };
 }
 function renderJoin(app){
   app.innerHTML = `<section class="setup"><h1>먹을까 말까?</h1>
