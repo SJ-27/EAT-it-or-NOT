@@ -614,7 +614,7 @@ async function sbRoomApi(){
   return {...lobby, join:async n => { const r = mk('eon-board-' + n); await r.ready; return r; }};
 }
 (async () => { try { roomApi = await window.claude?.use?.('room'); } catch (e) { roomApi = null; }
-  if (!roomApi) { try { roomApi = await sbRoomApi(); SBROOM = !!roomApi; } catch (e) { roomApi = null; } }
+  for (let k = 0; !roomApi && k < 4; k++) { if (k) await new Promise(r => setTimeout(r, 3000)); try { roomApi = await sbRoomApi(); SBROOM = !!roomApi; } catch (e) { roomApi = null; } }
   if (roomApi) { try { roomApi.onPeers(() => { if (NET.mode === 'local' && !S) updateRoomList(); }); } catch (e) {} }
   render(); })();
 function lobbyRooms(){
